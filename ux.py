@@ -9,9 +9,11 @@ from urllib.parse import quote
 
 E = html.escape
 NAV = [('index.html', 'Resumen'), ('calendario.html', 'Calendario'),
+       ('calendario-diciembre.html', 'Diciembre'),
        ('revision.html', 'Para revisar'), ('resultados.html', 'Resultados'),
        ('biblioteca.html', 'Biblioteca')]
 GROUP = {'inicio.html': 'index.html', 'pendientes.html': 'revision.html',
+         'calendario-diciembre.html': 'calendario.html',
          'anuncios.html': 'resultados.html', 'analitica.html': 'resultados.html',
          'competencia.html': 'resultados.html'}
 LIBRARY = [('guiones.html', 'Guiones', '26 ideas de reels para preparar la filmación.'),
@@ -61,18 +63,19 @@ def decisions(limit=None):
 
 def dashboard(g):
     d = g['ADS_DATA']
-    return section(lead('Med Aesthetics Miami · Noviembre 2026', 'Hola, Rosanna.',
+    return section(lead('Med Aesthetics Miami · Noviembre y diciembre 2026', 'Hola, Rosanna.',
                         'Las decisiones, el contenido y los resultados de tu marca, en un solo lugar.') + f'''
       <div class="ux-welcome"><div><span class="ux-eyebrow">El siguiente paso</span>
       <h2>Dejemos lista la próxima producción.</h2>
       <p>Precios, fecha de filmación y fotografías: estas confirmaciones ayudan a avanzar con el contenido.</p>
       {link('revision.html', 'Revisar pendientes', True)}</div>
       <aside><span class="ux-status">Contenido en revisión</span><p>La publicación de cada pieza requiere tu aprobación.</p>
-      <span class="ux-meta">Plan disponible: 10–30 nov 2026</span></aside></div>
+      <span class="ux-meta">Plan disponible: 10–30 nov y 1–31 dic 2026</span></aside></div>
       <div class="ux-section-title"><h2>Necesitamos tu respuesta</h2>{link('revision.html', 'Ver todas')}</div>
       {decisions(2)}
-      <div class="ux-section-title"><h2>Tu contenido de noviembre</h2></div>
+      <div class="ux-section-title"><h2>Tu contenido</h2></div>
       <div class="ux-links"><a href="calendario.html"><span>01 · Planificación</span><h3>Calendario</h3><p>Consulta las piezas y lo que falta para producirlas.</p></a>
+      <a href="calendario-diciembre.html"><span>01 · Planificación</span><h3>Calendario de diciembre</h3><p>31 piezas, día por día: videos, Spark Reels y carruseles.</p></a>
       <a href="guiones.html"><span>02 · Producción</span><h3>Guiones de reels</h3><p>Revisa las ideas y el contenido para la filmación.</p></a>
       <a href="graficas.html"><span>03 · Diseño</span><h3>Piezas gráficas</h3><p>Consulta los diseños disponibles y sus detalles.</p></a></div>
       <div class="ux-section-title"><h2>Resultados, a primera vista</h2>{link('resultados.html', 'Ver resultados')}</div>
@@ -206,7 +209,7 @@ def enhance(pages, g):
         start = page.index('</nav>') + len('</nav>')
         end = page.index('<footer>')
         content = page[start:end]
-        if filename in ('calendario.html', 'graficas.html', 'ofertas.html', 'vallure.html'):
+        if filename in ('calendario.html', 'calendario-diciembre.html', 'graficas.html', 'ofertas.html', 'vallure.html'):
             content = compact_cards(content)
         # Each route has a meaningful visible main heading.
         if '<h1' not in content:

@@ -269,6 +269,45 @@ CALENDAR = [
  ("lun 30 nov", "Reel", "Último día de Black Friday; incluye #cybermonday", "Deck R9 · guion #24", "IG + FB + TikTok + YouTube", "Láser y QuantumRF Black Friday a confirmar por Rosanna (Morpheus8 $1.750 confirmado 10-nov)", ""),
 ]
 
+# Calendario diciembre 2026: (dia, formato, tema, fuente, redes, nota, adapt)
+# Fuente: med-calendario-diciembre-2026.xlsx (entregado 29-nov-2026).
+# 31 días, 31 piezas: 14 videos principales + 8 Spark Reels + 9 carruseles.
+# Las 3 ofertas de diciembre del Q4 (Midnight Kiss, Already Snatched,
+# Drop a Hint) NO tienen pieza con fecha en este calendario todavía.
+CALENDAR_DIC = [
+ ("mar 1 dic", "Reel", "Botox en acción: así se ve una sesión real en Med", "Material ya filmado", "IG + FB + TikTok + YouTube", "Editar el clip de Rosanna aplicando Botox a la paciente 1. Texto en pantalla + música. No hace falta filmar nada nuevo.", ""),
+ ("mié 2 dic", "Carrusel", "Botox sin miedo: dónde va y cuánto dura", "Reciclado de noviembre — pieza de Botox", "IG + FB + TikTok + YouTube", "5–7 láminas: frente, líneas 11, patas de gallo, duración y cuidados. Última lámina con letra chica de Florida (Estatuto 456.062, opción A ya aprobada). Sin precio en la imagen; precio y CTA en el caption.", ""),
+ ("jue 3 dic", "Reel", "Depilación láser indolora, en vivo", "Reciclado de noviembre — «Retire the Razor»", "IG + FB + TikTok + YouTube", "Editar el clip de la empleada haciendo láser. Gancho: «¿Duele? Mirá esto.» Texto en pantalla sobre el procedimiento.", ""),
+ ("vie 4 dic", "Spark Reel", "Cuenta regresiva de fiestas: tu piel todavía está a tiempo", "Nuevo — diciembre", "IG + FB + TikTok + YouTube", "Spark Reel de 7–12 s: foto de la clínica o de un tratamiento + cuenta regresiva a Navidad + CTA reservar. La misma chispa se reusa el 28-dic, versión Año Nuevo.", ""),
+ ("sáb 5 dic", "Reel", "Botox, paciente 2: el detalle que hace la diferencia", "Material ya filmado", "IG + FB + TikTok + YouTube", "Segundo clip de Rosanna aplicando Botox (segunda mujer). Otro ángulo: detalle de inyección + explicación en texto en pantalla. No repetir el mismo plano del 1-dic.", ""),
+ ("dom 6 dic", "Carrusel", "Guía para regalar bienestar: Gift Card y tratamientos para regalar", "Nuevo — diciembre", "IG + FB + TikTok + YouTube", "Láminas para ella, para él y Gift Card: cómo comprarla y CTA. Confirmar con Rosanna el monto y la vigencia de la Gift Card antes de publicar. A CONFIRMAR POR ROSANNA", ""),
+ ("lun 7 dic", "Spark Reel", "Lo que dicen nuestras clientas: reseña destacada", "Evergreen — Spark Reel", "IG + FB + TikTok + YouTube", "Spark Reel de 10 s: reseña real (texto) sobre B-roll de la clínica. Usar solo reseñas públicas y reales, sin inventar testimonios. Si no hay reseña lista, usar una frase de agradecimiento de la comunidad.", ""),
+ ("mar 8 dic", "Reel", "Rosanna: el miedo a quedar «overfilled» con inyectables", "Reciclado de noviembre — reel del 7-nov no publicado", "IG + FB + TikTok + YouTube", "Guion a cámara de Rosanna: resultado natural vs. sobrecargado. Filmar en la jornada de esta semana. PRIORIDAD 1 de la jornada de filmación.", ""),
+ ("mié 9 dic", "Carrusel", "QuantumRF: Men Included — antes/después de abdomen", "Reciclado de noviembre — carrusel del 10-nov", "IG + FB + TikTok + YouTube", "Carrusel con antes/después masculino. Confirmar el orden correcto del antes/después y el consentimiento antes de armarlo. Bloqueado hasta esa confirmación de Rosanna. A CONFIRMAR POR ROSANNA", ""),
+ ("jue 10 dic", "Reel", "Rosanna: ¿dónde se nota primero la edad?", "Reciclado de noviembre — reel del 23-nov no publicado", "IG + FB + TikTok + YouTube", "Rosanna muestra cuello, contorno de ojos y manos. Filmar en la jornada de esta semana, en el mismo bloque que el del 8-dic.", ""),
+ ("vie 11 dic", "Spark Reel", "3 errores antes de tu cita de Botox", "Evergreen — Spark Reel", "IG + FB + TikTok + YouTube", "Spark Reel de texto animado sobre el B-roll de Botox ya filmado: sin alcohol, sin maquillaje, avisar medicación. Texto orientativo: validar los 3 tips con Rosanna. A CONFIRMAR POR ROSANNA", ""),
+ ("sáb 12 dic", "Reel", "Sculptra: ¿dónde puede ir? Rostro, cuello y más", "Reciclado de noviembre — reel del 14-nov no publicado", "IG + FB + TikTok + YouTube", "Rosanna a cámara explicando las zonas. Filmar en la jornada de esta semana.", ""),
+ ("dom 13 dic", "Carrusel", "Holiday Glow Timeline: 3, 2 y 1 semana antes de las fiestas", "Nuevo — diciembre", "IG + FB + TikTok + YouTube", "Cronograma: qué tratamiento conviene según cuánto falta para Navidad o Año Nuevo. Sin prometer resultados en plazos no confirmados. Validar los plazos con Rosanna. A CONFIRMAR POR ROSANNA", ""),
+ ("lun 14 dic", "Spark Reel", "«I have a lot on my plate» — versión Spark Reel", "Reciclado de noviembre — reel del 2-nov no publicado", "IG + FB + TikTok + YouTube", "Versión Spark Reel: foto de la bandeja o de los productos + texto de la tendencia. Si hay clip en la jornada, se reemplaza por la versión filmada. No usar fotos de pacientes como decoración.", ""),
+ ("mar 15 dic", "Reel", "Láser en invierno: por qué esta es la mejor época para empezar", "Material ya filmado", "IG + FB + TikTok + YouTube", "Reeditar el material de láser ya filmado con otro enfoque: época ideal, menos sol, llegar lista al verano. Planos distintos a los del 3-dic.", ""),
+ ("mié 16 dic", "Carrusel", "QuantumRF en brazos: antes/después", "Reciclado de noviembre — carrusel del 17-nov", "IG + FB + TikTok + YouTube", "Carrusel antes/después de brazos con «individual results vary». Confirmar consentimiento y orden. Bloqueado hasta el consentimiento. A CONFIRMAR POR ROSANNA", ""),
+ ("jue 17 dic", "Reel", "Rosanna explica: ¿qué es el PRP?", "Reciclado de noviembre — reel del 19-nov no publicado", "IG + FB + TikTok + YouTube", "Explicación simple a cámara. Filmar en la jornada de esta semana, en el mismo bloque que Sculptra.", ""),
+ ("vie 18 dic", "Spark Reel", "Antes/después en 7 segundos", "Evergreen — Spark Reel", "IG + FB + TikTok + YouTube", "Spark Reel: foto antes → después + nombre del tratamiento. Solo con material con consentimiento confirmado. Si no hay consentimiento, reemplazar por un tip de cuidado de piel.", ""),
+ ("sáb 19 dic", "Reel", "Tratamiento corporal en abdomen — pieza con el clip ya filmado", "Material ya filmado — condicional", "IG + FB + TikTok + YouTube", "Material ya filmado: mujer con tratamiento en la panza, tratamiento SIN IDENTIFICAR. Primero averiguar qué es (¿QuantumRF? ¿Morpheus8 corporal? ¿otro?) y recién ahí titular y editar. NO publicar ni titular hasta identificarlo. Plan B: compilación de mejores momentos de Botox + láser ya filmados.", ""),
+ ("dom 20 dic", "Carrusel", "Glow Duo y The Contour Edit, explicados simple", "Reciclado de noviembre — estática del 4-nov no publicada", "IG + FB + TikTok + YouTube", "Qué incluye cada paquete, para quién es y CTA. Actualizar las condiciones y el precio a diciembre con Rosanna; no reutilizar precios vencidos de noviembre. A CONFIRMAR POR ROSANNA", ""),
+ ("lun 21 dic", "Spark Reel", "¿Duele la depilación láser? Respuesta en 8 segundos", "Evergreen — Spark Reel", "IG + FB + TikTok + YouTube", "Spark Reel con el clip de láser ya filmado + texto: «indolora» + invitación a probarla. Reuso de material, plano distinto.", ""),
+ ("mar 22 dic", "Reel", "Rosanna: un retoque no necesita una ocasión especial — «Because I wanted to»", "Reciclado de noviembre — reel del 21-nov no publicado", "IG + FB + TikTok + YouTube", "Rosanna a cámara, tono cercano, versión fiestas. Filmar en la jornada de esta semana; puede filmarse junto al del 8-dic.", ""),
+ ("mié 23 dic", "Carrusel", "Antes de Navidad: últimos cupos y horarios especiales", "Nuevo — diciembre", "IG + FB + TikTok + YouTube", "Láminas con horarios de la semana de Navidad y CTA reservar. Confirmar los horarios del 24 y 25-dic con Rosanna. A CONFIRMAR POR ROSANNA", ""),
+ ("jue 24 dic", "Reel", "A few things you'll find at Med Aesthetics Miami", "Reciclado de noviembre — reel del 12-nov no publicado", "IG + FB + TikTok + YouTube", "Rosanna muestra la clínica y los tratamientos (Morpheus8, inyectables, láser). Filmar en la jornada de esta semana; publicar temprano por Nochebuena. Ideal filmarlo como recorrido en la misma jornada.", ""),
+ ("vie 25 dic", "Spark Reel", "Merry Christmas — gracias por ser parte de Med", "Nuevo — diciembre", "IG + FB + TikTok + YouTube", "Spark Reel de 10 s de saludo: foto de la clínica o del equipo + texto de agradecimiento. Sin venta agresiva el 25-dic. Programable con anticipación.", ""),
+ ("sáb 26 dic", "Reel", "Después de las fiestas: cómo recupera tu piel", "Nuevo — diciembre", "IG + FB + TikTok + YouTube", "Rosanna a cámara con 3 cuidados post-fiestas, o versión B-roll si no llega la filmación. Se filma anticipado en la jornada de esta semana, con guion de cierre. Guion anticipado: se filma a principios de diciembre, se publica el 26.", ""),
+ ("dom 27 dic", "Carrusel", "Propósitos de piel 2027: tu plan por trimestres", "Nuevo — diciembre", "IG + FB + TikTok + YouTube", "Plan simple por trimestre (sin promesas médicas no validadas) + CTA consulta de enero. Validar con Rosanna. A CONFIRMAR POR ROSANNA", ""),
+ ("lun 28 dic", "Spark Reel", "Faltan 3 días para Año Nuevo: último llamado Glow", "Nuevo — diciembre", "IG + FB + TikTok + YouTube", "Misma chispa de cuenta regresiva del 4-dic, versión Año Nuevo + CTA. Reusa la chispa de cuenta regresiva del 4-dic.", ""),
+ ("mar 29 dic", "Reel", "Pieza con la persona ya filmada aún sin identificar", "Material ya filmado — condicional", "IG + FB + TikTok + YouTube", "Material ya filmado: otra persona sin identificar. Identificar persona y tratamiento antes de guionar. NO publicar hasta identificar. Plan B si no se identifica: compilación «Lo mejor de diciembre» con Botox + láser ya filmados. El Plan B no depende de nadie.", ""),
+ ("mié 30 dic", "Carrusel", "Lo mejor de 2026 en Med: 16 años junto a ustedes", "Nuevo — diciembre", "IG + FB + TikTok + YouTube", "Recap: fundada en 2010, 16 años, agradecimiento a la comunidad (línea del Small Business Saturday del 29-nov). Sin fotos de pacientes sin consentimiento.", ""),
+ ("jue 31 dic", "Reel", "Rosanna cierra el año: gracias + tu Glow Up 2027 empieza en enero", "Nuevo — diciembre", "IG + FB + TikTok + YouTube", "Rosanna a cámara: agradecimiento + invitación a reservar en enero. Filmar anticipado en la jornada de esta semana, con guion de cierre. Última pieza del año. Dejarla filmada en la jornada.", ""),
+]
+
 # Piezas gráficas G-01..G-15: (id, pieza, tipo, fecha, falta)
 GRAPHICS = [
  ("G-01", "Estática-resumen ofertas noviembre (Glow Duo + The Contour Edit + Retire the Razor)", "Tipo 2 · Tarjeta de oferta", "Deck 4-nov — a decidir: recuperar o seguir desde el 10-nov", "Decisión de Daniel/Rosanna: ¿se recupera el 4-nov o se descarta?"),
@@ -301,6 +340,9 @@ OFFERS = [
  ("Black Friday · 27–30 nov", "Láser cuerpo completo", "$999 + sesión bonus", "27–30 nov", True),
  ("Black Friday · 27–30 nov", "Morpheus8 (paquete de 3)", "$1,750", "27–30 nov", False),
  ("Black Friday · 27–30 nov", "QuantumRF", "$2,500 cara / $3,000 cuerpo", "27–30 nov", True),
+ ("Diciembre", "Lip Filler «The Midnight Kiss»", "15% off", "Reservar antes del 10-dic", False),
+ ("Diciembre", "QuantumRF «New Year, Already Snatched»", "HydraFacial de regalo con la serie", "Diciembre", False),
+ ("Diciembre", "Gift Cards «Drop a Hint»", "$250 + $50 bonus", "Diciembre", False),
 ]
 
 PENDIENTES = [
@@ -522,9 +564,11 @@ for _i in range(1, 50):
     IMGS["vallure-org-%02d" % _i] = ["vallure/vallure-org-%02d.jpg" % _i]
 
 
-def cal_rows():
+def cal_rows(rows=None):
+    if rows is None:
+        rows = CALENDAR
     out = []
-    for dia, fmt, tema, fuente, redes, nota, adapt in CALENDAR:
+    for dia, fmt, tema, fuente, redes, nota, adapt in rows:
         empty = " empty" if dia.startswith("dom 29") else ""
         warn = "A CONFIRMAR POR ROSANNA" in nota or "PRECIOS" in nota
         piece = "la pieza del " + dia + ": " + tema
@@ -986,9 +1030,10 @@ __NAV__
   <div class="wrap hero-inner">
     <div class="hero-eyebrow">Med Aesthetics Miami · Coral Gables · Aventura · Lauderdale-By-The-Sea</div>
     <h1 class="brand">Look and Feel Your Best.<br>Believe in you! Embrace your beauty.</h1>
-    <p class="lede">Todo el contenido de noviembre en un solo lugar: calendario de publicaciones, guiones de reels y piezas gráficas. Cada pieza está en borrador y se publica solo con la aprobación de Rosanna.</p>
+    <p class="lede">Todo el contenido de noviembre y diciembre en un solo lugar: calendario de publicaciones, guiones de reels y piezas gráficas. Cada pieza está en borrador y se publica solo con la aprobación de Rosanna.</p>
     <div class="hero-cta">
       <a class="btn" href="index.html">Ver calendario de noviembre</a>
+      <a class="btn" href="calendario-diciembre.html">Ver calendario de diciembre</a>
       <a class="btn btn-ghost" href="tel:+13053567402">Call (305) 356-7402</a>
     </div>
     <div class="seals">
@@ -1018,6 +1063,15 @@ __NAV__
 </div></section>
 
 <!-- PAGE:CAL-END -->
+<!-- PAGE:CALDIC-START -->
+<section id="calendario-dic" style="background:#fff"><div class="wrap">
+  <h2>Calendario · Diciembre 2026</h2>
+  <div class="rule"><b>Regla de publicación:</b> cada pieza se adapta y se publica en <b>todas las plataformas que aceptan su formato</b> — los reels como Reels y Shorts, los carruseles como carrusel de fotos, las estáticas como foto o publicación de Comunidad. Nada queda en una sola red pudiendo ir a más.</div>
+  <p class="intro">31 días, día por día: 14 videos principales, 8 Spark Reels y 9 carruseles. Todas las piezas salen en <span class="net net-ig">IG</span> <span class="net net-fb">FB</span> <span class="net net-tt">TK</span> <span class="net net-yt">YT</span>, adaptadas a cada formato (ver la nota «Adaptación» en cada tarjeta). Todas las piezas están en estado <b>Borrador</b>. Ojo: 8 videos dependen de la jornada de filmación de esta semana con Rosanna; las piezas del 19 y 29-dic no se publican hasta identificar el tratamiento filmado; y los antes/después del 9 y 16-dic necesitan el consentimiento de las pacientes.</p>
+  <div class="cal">__CALENDAR_DIC__</div>
+</div></section>
+
+<!-- PAGE:CALDIC-END -->
 <!-- PAGE:VALLURE-START -->
 <section style="background:#fff"><div class="wrap">
   <h2>Contenido de Vallure — para aprobar</h2>
@@ -1152,7 +1206,7 @@ __NAV__
   <p class="intro">Solo las ofertas verificadas del documento Q4. Las de Black Friday (27–30 nov) están <b>a confirmar por Rosanna</b>: no se usan sus precios hasta que ella los confirme. Antes se llamaba Gold Friday (nombre inventado por Vallure); desde el 12-nov es Black Friday por decisión de Daniel — Rosanna no estaba convencida del nombre.</p>
   <div class="band"><img src="assets/texture.png" alt="" onerror="this.remove()"><span>«Ready to Claim This Month's Offer? Call (305) 356-7402»</span></div>
   <div class="grid">__OFFERS__</div>
-  <p class="intro" style="margin-top:18px">Diciembre (Lip Filler «The Midnight Kiss» 15% off · QuantumRF «New Year, Already Snatched» · Gift Cards «Drop a Hint» $250 + $50 bonus) se programa en el calendario de diciembre, no en este portal.</p>
+  <p class="intro" style="margin-top:18px">Diciembre (Lip Filler «The Midnight Kiss» 15% off · QuantumRF «New Year, Already Snatched» · Gift Cards «Drop a Hint» $250 + $50 bonus): ver el <a href="calendario-diciembre.html">calendario de diciembre</a> en esta misma página. Ojo: estas 3 ofertas todavía no tienen pieza con fecha en el calendario; la de Lip Filler hay que reservarla antes del 10-dic.</p>
 </div></section>
 
 <!-- PAGE:OFFERS-END -->
@@ -1232,6 +1286,7 @@ function mamFeedback(btn){
 PAGES = [
     ("inicio.html", "Inicio", "Inicio", "INICIO"),
     ("index.html", "Calendario · 10–30 nov", "Calendario", "CAL"),
+    ("calendario-diciembre.html", "Calendario · Diciembre", "Diciembre", "CALDIC"),
     ("guiones.html", "Guiones · 26 reels", "Guiones", "SCRIPTS"),
     ("graficas.html", "Piezas gráficas · 15", "Gráficas", "GRAPHICS"),
     ("ofertas.html", "Ofertas · Q4 2026", "Ofertas", "OFFERS"),
@@ -1259,6 +1314,7 @@ def _page_section(tpl, name):
 def _fill(tpl):
     out = tpl.replace("__CSS__", CSS)
     out = out.replace("__CALENDAR__", cal_rows())
+    out = out.replace("__CALENDAR_DIC__", cal_rows(CALENDAR_DIC))
     out = out.replace("__VALLURE__", vallure_rows())
     out = out.replace("__ANUNCIOS__", anuncios_rows())
     out = out.replace("__POLLS__", poll_rows())
@@ -1291,8 +1347,9 @@ def build():
 
 README_LEGACY = """# Med Aesthetics Miami — Portal del cliente (MuViProject)
 
-Portal visual para Rosanna Bermejo (Med Aesthetics Miami): calendario 10–30 nov 2026,
-banco de 26 guiones de reels, 15 piezas gráficas y ofertas Q4 verificadas.
+Portal visual para Rosanna Bermejo (Med Aesthetics Miami): calendarios de
+noviembre (10–30 nov 2026) y diciembre (1–31 dic 2026), banco de 26 guiones
+de reels, 15 piezas gráficas y ofertas Q4 verificadas.
 Todo es BORRADOR: nada se publica sin la aprobación de Rosanna.
 Regla de publicación: cada pieza se adapta y se publica en todas las
 plataformas que aceptan su formato (reel → Reels/Shorts; carrusel →
