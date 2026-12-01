@@ -192,6 +192,15 @@ var PORTAL_EMAIL_DOMAIN = "@medaestheticsmiami.com";
 <script>
 (function(){
   var gate = document.getElementById('gate');
+  // Enlace sin login: ?acceso=<contraseña> entra directo y deja la
+  // sesión marcada. Es la misma cortina visual de siempre: la clave ya
+  // está en el código de la página, el enlace solo evita teclearla.
+  // No compartir el enlace fuera del equipo: quien lo tenga, entra.
+  try {
+    if (new URLSearchParams(window.location.search).get('acceso') === PORTAL_PASSWORD) {
+      sessionStorage.setItem('mam_auth', '1');
+    }
+  } catch(e){}
   try { if (sessionStorage.getItem('mam_auth') === '1') { gate.classList.add('hidden'); } } catch(e){}
   document.getElementById('gate-form').addEventListener('submit', function(ev){
     ev.preventDefault();

@@ -1000,6 +1000,15 @@ var PORTAL_EMAIL_DOMAIN = "@medaestheticsmiami.com";
 <script>
 (function(){
   var gate = document.getElementById('gate');
+  // Enlace sin login: ?acceso=<contraseña> entra directo y deja la
+  // sesión marcada. Es la misma cortina visual de siempre: la clave ya
+  // está en el código de la página, el enlace solo evita teclearla.
+  // No compartir el enlace fuera del equipo: quien lo tenga, entra.
+  try {
+    if (new URLSearchParams(window.location.search).get('acceso') === PORTAL_PASSWORD) {
+      sessionStorage.setItem('mam_auth', '1');
+    }
+  } catch(e){}
   try { if (sessionStorage.getItem('mam_auth') === '1') { gate.classList.add('hidden'); } } catch(e){}
   document.getElementById('gate-form').addEventListener('submit', function(ev){
     ev.preventDefault();
@@ -1374,6 +1383,10 @@ El portal pide email + contraseña antes de mostrar el contenido.
 
 - **Email aceptado:** cualquier `@medaestheticsmiami.com` (sugerido: `info@medaestheticsmiami.com`).
 - **Contraseña actual:** `MedAesthetics2026`
+- **Enlace sin login:** agregar `?acceso=MedAesthetics2026` a cualquier página
+  (ej. `calendario-diciembre.html?acceso=MedAesthetics2026`). Entra directo
+  sin pedir email ni contraseña. Quien tenga ese enlace entra: no
+  compartirlo fuera del equipo.
 
 ### Cómo cambiar la contraseña
 
