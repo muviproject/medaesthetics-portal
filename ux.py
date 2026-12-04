@@ -10,10 +10,12 @@ from urllib.parse import quote
 E = html.escape
 NAV = [('index.html', 'Resumen'), ('calendario.html', 'Calendario'),
        ('calendario-diciembre.html', 'Diciembre'),
+    ('carruseles.html', 'Carruseles'),
        ('revision.html', 'Para revisar'), ('resultados.html', 'Resultados'),
        ('biblioteca.html', 'Biblioteca')]
 GROUP = {'inicio.html': 'index.html', 'pendientes.html': 'revision.html',
          'calendario-diciembre.html': 'calendario.html',
+    'carruseles.html': 'calendario.html',
          'anuncios.html': 'resultados.html', 'analitica.html': 'resultados.html',
          'competencia.html': 'resultados.html'}
 LIBRARY = [('guiones.html', 'Guiones', '26 ideas de reels para preparar la filmación.'),
@@ -76,6 +78,7 @@ def dashboard(g):
       <div class="ux-section-title"><h2>Tu contenido</h2></div>
       <div class="ux-links"><a href="calendario.html"><span>01 · Planificación</span><h3>Calendario</h3><p>Consulta las piezas y lo que falta para producirlas.</p></a>
       <a href="calendario-diciembre.html"><span>01 · Planificación</span><h3>Calendario de diciembre</h3><p>31 piezas, día por día: videos, Spark Reels y carruseles.</p></a>
+      <a href="carruseles.html"><span>01 · Planificación</span><h3>Carruseles de diciembre</h3><p>9 carousels: copy to approve. 3 ready, 4 drafts, 2 blocked.</p></a>
       <a href="guiones.html"><span>02 · Producción</span><h3>Guiones de reels</h3><p>Revisa las ideas y el contenido para la filmación.</p></a>
       <a href="graficas.html"><span>03 · Diseño</span><h3>Piezas gráficas</h3><p>Consulta los diseños disponibles y sus detalles.</p></a></div>
       <div class="ux-section-title"><h2>Resultados, a primera vista</h2>{link('resultados.html', 'Ver resultados')}</div>
@@ -90,7 +93,7 @@ def review():
     return section(lead('Decisiones y aprobaciones', 'Para revisar', 'Primero, las confirmaciones que necesita el equipo para avanzar.') + '''
       <p class="ux-callout">Las respuestas se envían por WhatsApp. Abrir el mensaje no registra una aprobación: envíalo y el equipo confirmará el estado.</p>
       ''' + decisions() + '''<div class="ux-section-title"><h2>Revisar el contenido</h2></div>
-      <div class="ux-actions">''' + link('calendario.html', 'Piezas del calendario') + link('guiones.html', 'Guiones') + link('graficas.html', 'Diseños') + '''</div>
+      <div class="ux-actions">''' + link('calendario.html', 'Piezas del calendario') + link('carruseles.html', 'Carruseles de diciembre') + link('guiones.html', 'Guiones') + link('graficas.html', 'Diseños') + '''</div>
       <details class="ux-disclosure"><summary>Otros pendientes y antecedentes</summary><p>Consulta también accesos a redes, publicaciones anteriores y material de archivo.</p>''' + link('pendientes.html', 'Ver listado completo') + '</details>')
 
 

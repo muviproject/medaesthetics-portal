@@ -10,15 +10,23 @@ def wa(msg):
 def esc(s):
     return H.escape(s, quote=True)
 
-def fb(piece):
-    """Bloque de feedback por WhatsApp para una pieza: cajita + botón.
+def fb(piece, label="Enviar comentario por WhatsApp",
+       placeholder="Escribí tu comentario sobre esta pieza…",
+       copy_label="Copiar nota"):
+    """Bloque de feedback por WhatsApp para una pieza: cajita + botones.
 
     El nombre de la pieza es el mismo que usa el botón de aprobar de esa
     pieza. El JS (mamFeedback) abre WhatsApp con el mensaje prellenado
-    "Sobre [pieza]: [comentario]"; nada se envía solo.
+    "Sobre [pieza]: [comentario]"; nada se envía solo. El botón de copiar
+    (mamCopyNote) copia la nota al portapapeles. Las notas se guardan
+    además en el localStorage del navegador (ver el script del pie): si
+    Rosanna vuelve a la página, su nota sigue ahí; nada se guarda en el
+    servidor porque el portal es estático.
     """
-    return ('<div class="fb"><textarea rows="2" placeholder="Escribí tu comentario sobre esta pieza…"></textarea>'
-            '<button type="button" class="fb-btn" data-piece="%s" onclick="mamFeedback(this)">Enviar comentario por WhatsApp</button></div>' % esc(piece))
+    return ('<div class="fb"><textarea rows="2" placeholder="%s"></textarea>'
+            '<div class="fb-row"><button type="button" class="fb-btn" data-piece="%s" onclick="mamFeedback(this)">%s</button>'
+            '<button type="button" class="fb-btn ghost" data-piece="%s" onclick="mamCopyNote(this)">%s</button></div></div>'
+            % (esc(placeholder), esc(piece), esc(label), esc(piece), esc(copy_label)))
 
 NETS = {
     "IG": ("IG", "net-ig"),
@@ -435,6 +443,7 @@ section .intro{color:var(--gray);margin-bottom:22px;max-width:760px}
 .badge.warn{background:#fdeecb;color:#8a6d00}
 .badge.gold{background:var(--gold);color:#fff}
 .badge.gray{background:#e9e9e9;color:var(--gray)}
+.badge.block{background:#fce8e6;color:#a50e0e}
 /* ---------- Anuncios en simple ---------- */
 .verdict{display:inline-block;font-size:15px;font-weight:800;letter-spacing:1px;border-radius:999px;padding:6px 14px;margin:8px 0}
 .verdict.good{background:#e2f3e5;color:#1d6b2f}
@@ -495,6 +504,21 @@ details .cap{font-size:13px;color:var(--gray);background:var(--light);border-rad
 .fb textarea:focus{outline:2px solid var(--gold)}
 .fb-btn{display:inline-block;margin-top:8px;background:#fff;color:var(--brown);border:1.5px solid var(--gold);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
 .fb-btn:hover{background:#fdf6e0}
+.fb-row{display:flex;gap:8px;flex-wrap:wrap}
+.fb-btn.ghost{background:#fff;color:var(--gray);border-color:#c9c2b2}
+.fb-btn.ghost:hover{background:#f4f1ea}
+/* carruseles de diciembre */
+.sheet{margin:12px 0 0}
+.sheet img{width:100%;height:auto;display:block;border-radius:12px;border:1px solid #e8e2d2}
+.slides{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.slides li{background:#fff;border:1px solid #e8e2d2;border-radius:10px;padding:10px 12px}
+.slides .kick{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.slides b{display:block;font-size:16px;color:var(--brown);margin:2px 0}
+.slides span{font-size:14px;color:#444}
+.day .need{font-size:13px;color:#8a6d00;background:#fdf6e0;border-radius:8px;padding:8px 10px;margin-top:10px}
+.day .need ul{margin:6px 0 0 18px}
+.day .need.blocked{border:1px solid #e8b4b0;background:#fdeceb;color:#8c1d18}
+.day .need.blocked b{color:#8c1d18}
 .band{position:relative;overflow:hidden;border-radius:12px;min-height:120px;display:flex;align-items:center;justify-content:center;background:linear-gradient(120deg,#4b3618,#606163 60%,#e3b533);margin:8px 0 22px}
 .band img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .band span{position:relative;color:#fff;font-family:Georgia,serif;font-size:22px;text-align:center;padding:20px}
@@ -534,6 +558,7 @@ footer a{color:var(--gold)}
   .modal{width:94vw;max-height:90vh;padding:22px 16px 18px;border-radius:16px}
   .modal-close{width:48px;height:48px;font-size:30px;top:8px;right:8px}
   .approve a,.fb-btn,.pv-btn{display:block;text-align:center;margin-top:8px}
+  .fb-row{flex-direction:column}
   .fb textarea{font-size:16px}
 }
 /* ---------- menú superior (siempre visible) ---------- */
@@ -586,6 +611,146 @@ def cal_rows(rows=None):
                 ('<div class="adapt">Adaptación: %s</div>' % esc(adapt)) if adapt else "",
                 thumbs,
                 wa(msg), pv_btn(), fb(piece)))
+    return "\n".join(out)
+
+# ---------------------------------------------------------------- carruseles de diciembre
+# Copy textual de copy-carruseles-diciembre-2026.md (skill
+# med-carruseles-diciembre). Todo en inglés, como va a publicarse.
+# Estados: ready (listo, solo falta la aprobación Q7), draft (borrador,
+# faltan datos de Rosanna Q1/Q3/Q5/Q6), blocked (sin consentimiento
+# escrito: la skill se niega a generarlos y acá solo se muestra la
+# estructura con banner BLOCKED, nunca como publicables).
+# "slides": lista de (kicker, titular, cuerpo). "need": pedido a Rosanna.
+CARRUSELES_DIC = [
+ dict(date="2026-12-02", dia="mié 2 dic", title="Botox, Without the Fear", status="ready",
+  desc="Botox, without the fear: where it goes, what it does, and how long it lasts.",
+  slides=[("MED AESTHETICS MIAMI", "Botox, Without the Fear", "Where it goes, what it does, and how long it lasts. The honest guide, from Rosanna."),
+   ("FOREHEAD", "Forehead Lines", "Softens horizontal lines while keeping your natural expression. You still look like you - just rested."),
+   ("FROWN LINES", 'The "11s" Between Your Brows', "Relaxes the lines that make you look tired or tense, even when you are not."),
+   ("EYES", "Crow's Feet", "Smooths the fine lines at the corners of your eyes for a softer, brighter look."),
+   ("AFTERCARE", "How Long Does It Last?", "Most results last 3-4 months. Skip alcohol and makeup for 24 hours, and tell us about any medication before your visit."),
+   ("YOUR TURN", "Ready When You Are", "Book a consultation and ask us anything. No pressure, no rush. Call for details.")],
+  caption="Botox, without the fear. ✨\n\nWhere it goes, what it does, and how long it lasts - swipe for the honest guide.\n\nBotox $10/unit ✨\n📍 Coral Gables & Aventura\n📞 305-356-7402\nDM us 'BOTOX' and we'll take care of the rest.",
+  tags="#Botox #BotoxMiami #BotoxDay #MedSpaMiami #MedAestheticsMiami #MiamiMedSpa #CoralGables #Aventura #RefreshYourself #NaturalResults #AntiAging #SelfCareMiami",
+  need=["Approval only — no content questions open (Q7). This one is already past its date (today is Dec 4): please approve it first if it can still go out."]),
+ dict(date="2026-12-06", dia="dom 6 dic", title="The Gift of Feeling Good", status="draft",
+  desc="Holiday gift guide: for her, for him, and the Med Gift Card.",
+  slides=[("HOLIDAY GIFT GUIDE", "The Gift of Feeling Good", "A gift guide from Med Aesthetics Miami - for her, for him, and for anyone who deserves a little glow."),
+   ("FOR HER", "For Her", "A glow she will love: a facial, Botox, or a treatment of her choice."),
+   ("FOR HIM", "For Him", "Yes, men get treatments too. Laser, skin care, and subtle refreshers - no fuss."),
+   ("GIFT CARD", "The Med Gift Card", "Give [CONFIRM: gift card amount with Rosanna] and let them choose their treatment. [CONFIRM: validity and terms.]"),
+   ("HOW IT WORKS", "How to Buy One", "Buy in either location or call us - we will help you pick the right one."),
+   ("GIVE GLOW", "Give Glow This Year", "The gift they will actually use. Call for details.")],
+  caption="The gift of feeling good. 🎁\n\nFor her, for him, and for anyone who deserves a little glow - swipe for the guide.\n\nGift Card [CONFIRM: amount and terms with Rosanna]\n📍 Coral Gables & Aventura\n📞 305-356-7402\nDM us 'GIFT' and we'll help you pick the right one.",
+  tags="#GiftGuide #HolidayGift #GiveGlow #MedAestheticsMiami #MedSpaMiami #MiamiMedSpa #CoralGables #Aventura #SelfCareMiami",
+  need=["Q1 — Gift Card: the exact amount (the December offer says $250 + $50 bonus — what does the bonus mean exactly?), how long it is valid and its terms, and whether clients can buy it only in person or also by phone."]),
+ dict(date="2026-12-09", dia="mié 9 dic", title="QuantumRF: Men Included", status="blocked",
+  desc="QuantumRF for men — abdomen before/after. Blocked: no photo goes public without the before/after order and the patient's written consent.",
+  slides=None, caption="", tags="",
+  need=["Q2 — Before/after order: please confirm the correct order of the abdomen photos.",
+   "Q2 — Written consent: do we have the patient's written consent to publish them? No photo goes public without both."],
+  plan_b="Plan B (only if Daniel asks): a text-only carousel, “QuantumRF for men: what it treats”, with no before/after photos — only with Rosanna's OK on every claim."),
+ dict(date="2026-12-13", dia="dom 13 dic", title="Your Holiday Glow Timeline", status="draft",
+  desc="Holiday glow timeline: 3 weeks, 2 weeks, 1 week before the holidays.",
+  slides=[("HOLIDAY PLAN", "Your Holiday Glow Timeline", "Three weeks, two weeks, one week - what to do when, so you walk into the holidays glowing."),
+   ("3 WEEKS BEFORE", "Start Now", "The best time for treatments that need time to settle. [CONFIRM with Rosanna: which treatments belong here.]"),
+   ("2 WEEKS BEFORE", "Keep the Momentum", "Refresh and hydrate. [CONFIRM with Rosanna: which treatments belong here.]"),
+   ("1 WEEK BEFORE", "The Final Touch", "Gentle refreshers only - nothing brand new right before the party. [CONFIRM with Rosanna.]"),
+   ("THE WEEK OF", "Glow, Don't Rush", "Arrive rested, hydrated, and glowing. If you are unsure what still fits, ask us first."),
+   ("PLAN IT", "Plan Your Glow", "Book a consultation and we will build your timeline together. Call for details.")],
+  caption="Your holiday glow timeline. ✨\n\nThree weeks, two weeks, one week - what to do when, so you walk into the holidays glowing.\n\n📍 Coral Gables & Aventura\n📞 305-356-7402\nDM us 'GLOW' and we'll build your timeline together.",
+  tags="#HolidayGlow #GlowUp #MedAestheticsMiami #MedSpaMiami #MiamiMedSpa #CoralGables #Aventura #SelfCareMiami",
+  need=["Q3 — Timeline: which treatments go in each week (3 weeks, 2 weeks, 1 week before the holidays)?",
+   "Q3 — What is already too late to start before Christmas? We will not promise any timeframe you have not confirmed."]),
+ dict(date="2026-12-16", dia="mié 16 dic", title="QuantumRF Arms: Before & After", status="blocked",
+  desc="QuantumRF on arms — before/after. Blocked: no photo goes public without the before/after order and the patient's written consent.",
+  slides=None, caption="", tags="",
+  need=["Q4 — Before/after order: please confirm the correct order of the arms photos.",
+   "Q4 — Written consent: do we have the patient's written consent to publish them? If we publish it later, we will add “Individual results vary.”"],
+  plan_b="Plan B (only if Daniel asks): a text-only carousel explaining QuantumRF, with no before/after photos."),
+ dict(date="2026-12-20", dia="dom 20 dic", title="Two Favorites, Explained Simply", status="draft",
+  desc="Glow Duo and The Contour Edit, explained simply.",
+  slides=[("PACKAGES", "Two Favorites, Explained Simply", "Glow Duo and The Contour Edit - what they are, who they are for, and how to choose."),
+   ("GLOW DUO", "The Glow Duo", "What it includes: [CONFIRM with Rosanna: December inclusions and price. Do not reuse November prices.]"),
+   ("CONTOUR EDIT", "The Contour Edit", "What it includes: [CONFIRM with Rosanna: December inclusions and price.]"),
+   ("WHO IS IT FOR?", "Who Is It For?", "Glow Duo is for [CONFIRM]; The Contour Edit is for [CONFIRM]. Not sure? That is what the consultation is for."),
+   ("HOW TO CHOOSE", "How to Choose", "Tell us what bothers you most - we will point you to the right one. No pressure, no guessing."),
+   ("ASK US", "Ask Us Anything", "Book a consultation and we will help you decide. Call for details.")],
+  caption="Two favorites, explained simply. ✨\n\nGlow Duo and The Contour Edit - what they are, who they are for, and how to choose.\n\n[CONFIRM: December prices and inclusions with Rosanna]\n📍 Coral Gables & Aventura\n📞 305-356-7402\nDM us and we'll help you decide.",
+  tags="#GlowDuo #ContourEdit #HydraFacial #MedAestheticsMiami #MedSpaMiami #MiamiMedSpa #CoralGables #Aventura",
+  need=["Q5 — Glow Duo: what does it include in December, and what is the price?",
+   "Q5 — The Contour Edit: what does it include in December, and what is the price? (We will not reuse November prices.)",
+   "Q5 — Who is each package for, in one line?"]),
+ dict(date="2026-12-23", dia="mié 23 dic", title="Before Christmas: Last Spots", status="draft",
+  desc="Last spots before Christmas: holiday hours and last appointments.",
+  slides=[("CHRISTMAS WEEK", "Before Christmas: Last Spots", "Holiday hours, last appointments, and how to grab one before the 25th."),
+   ("HOLIDAY HOURS", "Special Holiday Hours", "[CONFIRM with Rosanna: opening hours Dec 24 and Dec 25, both locations.]"),
+   ("STILL TIME FOR", "Still Time For", "Gentle refreshers and glow treatments - ask us what still fits before Christmas. [CONFIRM list with Rosanna.]"),
+   ("DON'T WAIT", "Book Ahead", "Spots go fast in Christmas week. Call early and we will find you a time."),
+   ("SEE YOU SOON", "See You Before Christmas", "Call for details - and happy holidays from Med Aesthetics Miami.")],
+  caption="Before Christmas: last spots. 🎄\n\nHoliday hours and last appointments - swipe before they are gone.\n\n[CONFIRM: Dec 24/25 hours with Rosanna]\n📍 Coral Gables & Aventura\n📞 305-356-7402\nCall early - spots go fast in Christmas week.",
+  tags="#ChristmasMiami #HolidayHours #MedAestheticsMiami #MedSpaMiami #MiamiMedSpa #CoralGables #Aventura",
+  need=["Q6 — Holiday hours: opening hours on December 24 and 25, in Coral Gables and in Aventura?",
+   "Q6 — Which treatments can still be done that week?"]),
+ dict(date="2026-12-27", dia="dom 27 dic", title="Your 2027 Skin Plan", status="ready",
+  desc="Your 2027 skin plan: one plan, four quarters.",
+  slides=[("NEW YEAR", "Your 2027 Skin Plan", "One plan, four quarters. Simple steps for skin you will love all year."),
+   ("Q1 • JAN-MAR", "Reset", "Start the year with a consultation and a plan built for your skin - not someone else's."),
+   ("Q2 • APR-JUN", "Refresh", "Refresh your routine for spring. Small, steady steps beat one big fix."),
+   ("Q3 • JUL-SEP", "Maintain", "Summer care: protect, hydrate, and keep the glow you built."),
+   ("Q4 • OCT-DEC", "Glow Into the Holidays", "Finish the year glowing - and plan next year's glow before the holidays."),
+   ("START IN JANUARY", "Book Your January Consultation", "Your 2027 glow starts with one visit. Call for details.")],
+  caption="Your 2027 skin plan. ✨\n\nOne plan, four quarters. Simple steps for skin you will love all year - swipe for the plan.\n\n📍 Coral Gables & Aventura\n📞 305-356-7402\nDM us '2027' and we'll book your January consultation.",
+  tags="#SkinGoals #NewYearGlow #2027 #MedAestheticsMiami #MedSpaMiami #MiamiMedSpa #CoralGables #Aventura",
+  need=["Approval only — no content questions open (Q7)."]),
+ dict(date="2026-12-30", dia="mié 30 dic", title="The Best of 2026", status="ready",
+  desc="The best of 2026: sixteen years with you — thank you.",
+  slides=[("THANK YOU", "The Best of 2026", "Sixteen years with you - and a year to be grateful for."),
+   ("SINCE 2010", "16 Years With You", "Founded in 2010. Sixteen years of caring for South Florida skin - thank you for trusting us."),
+   ("TWO LOCATIONS", "Coral Gables & Aventura", "Two clinics, one promise: natural results, honest care, and a team that knows your name."),
+   ("GRATITUDE", "Thank You", "To every client who walked through our doors this year: thank you. You are why we do this."),
+   ("SEE YOU IN 2027", "See You in 2027", "Your Glow Up starts in January. Call for details.")],
+  caption="The best of 2026. ✨\n\nSixteen years with you - thank you for trusting Med Aesthetics Miami.\n\n📍 Coral Gables & Aventura\n📞 305-356-7402\nYour Glow Up starts in January. See you in 2027.",
+  tags="#ThankYou #16Years #MedAestheticsMiami #MedSpaMiami #MiamiMedSpa #CoralGables #Aventura",
+  need=["Approval only — no content questions open (Q7)."]),
+]
+
+def carruseles_rows():
+    out = []
+    for c in CARRUSELES_DIC:
+        piece = "el carrusel del %s: %s" % (c["dia"], c["title"])
+        msg = "Hola Daniel, apruebo " + piece
+        if c["status"] == "ready":
+            badge = '<span class="badge">🟢 Ready</span>'
+        elif c["status"] == "draft":
+            badge = '<span class="badge warn">🟡 Draft — needs data</span>'
+        else:
+            badge = '<span class="badge block">🔴 Blocked — needs consent</span>'
+        if c["slides"]:
+            slides = ('<ol class="slides">%s</ol>' % "".join(
+                '<li><span class="kick">%s</span><b>%s</b><span>%s</span></li>' % (esc(k), esc(t), esc(b))
+                for k, t, b in c["slides"]))
+            closing = '<p class="vig">Closing slide: logo + “Believe in you! Embrace your beauty.” · Coral Gables • Aventura</p>'
+            cap = ('<div class="note"><b>Caption (Instagram):</b><br>%s<br><span class="vig">%s</span></div>'
+                   % ("<br>".join(esc(l) for l in c["caption"].split("\n")), esc(c["tags"])))
+        else:
+            slides = ('<div class="note"><b>No publishable copy yet.</b> This carousel is blocked until Rosanna confirms '
+                      '(1) the correct before/after order and (2) the patient’s written consent. '
+                      'The preview below shows only the structure, with a red BLOCKED banner — it must never be published as is.</div>')
+            closing = ""
+            cap = ""
+        need_cls = "need blocked" if c["status"] == "blocked" else "need"
+        need = ('<div class="%s"><b>What we need from you, Rosanna:</b><ul>%s</ul>%s</div>' % (
+            need_cls, "".join("<li>%s</li>" % esc(n) for n in c["need"]),
+            ("<br>" + esc(c["plan_b"])) if c.get("plan_b") else ""))
+        approve = ('<div class="approve"><a href="%s" target="_blank" rel="noopener">Approve this carousel by WhatsApp</a></div>' % wa(msg)) if c["status"] == "ready" else ""
+        out.append(
+            '<article class="day">%s<div class="d">%s</div><div class="fmt">Carousel · %s</div><p>%s</p>'
+            '<figure class="sheet"><img src="assets/carruseles/%s.png" alt="Preview: %s"></figure>%s%s%s%s%s%s%s</article>' % (
+                badge, esc(c["dia"]), esc(c["title"]), esc(c["desc"]),
+                c["date"], esc(c["title"]), slides, closing, cap, need, approve, pv_btn(),
+                fb(piece, label="Send note by WhatsApp",
+                   placeholder="Write your note about this carousel here…", copy_label="Copy note")))
     return "\n".join(out)
 
 def poll_rows():
@@ -1084,6 +1249,16 @@ __NAV__
 </div></section>
 
 <!-- PAGE:CALDIC-END -->
+<!-- PAGE:CARRUSELES-START -->
+<section id="carruseles-dic" style="background:#fff"><div class="wrap">
+  <h2>Carousels · December 2026 — drafts for your approval</h2>
+  <p class="intro">Hi Rosanna! These are the <b>9 December carousels, in draft</b>, for you to approve the <b>words</b> (the copy) while we finish the photos. The grey boxes that say <b>PHOTO</b> are placeholders — the real photos are still being prepared. <b>3 are ready</b> (Dec 2 — already past its date, Dec 27, Dec 30), <b>4 are drafts</b> waiting for your answers (Dec 6, 13, 20, 23) and <b>2 are blocked</b> (Dec 9 and 16) until we have the before/after order and the patient's written consent. <b>Nothing here is published</b> — everything goes live only with your OK and Daniel's.</p>
+  <div class="rule"><b>How to review:</b> read the slides and the caption under each carousel. If something is wrong or missing, write it in the <b>note box</b> under that carousel — your note stays saved on this device, even if you close the page. Then tap <b>“Send note by WhatsApp”</b> and it will reach Daniel. For the 3 ready ones, you can also tap <b>“Approve this carousel by WhatsApp”</b>.</div>
+  <div class="rule"><b>One question for all 9 (Q0):</b> our brand guide says the tagline is <b>“Believe in you! Embrace your beauty.”</b> and the website says <b>“Believe in You and Embrace Yourself.”</b> Which exact wording do you want on the closing slide of every carousel? Please tell us in any note box below.</div>
+  <div class="cal">__CARRUSELES__</div>
+</div></section>
+
+<!-- PAGE:CARRUSELES-END -->
 <!-- PAGE:VALLURE-START -->
 <section style="background:#fff"><div class="wrap">
   <h2>Contenido de Vallure — para aprobar</h2>
@@ -1278,7 +1453,7 @@ document.addEventListener('keydown', function(ev){
    No envía nada solo: el mensaje se manda solo si Rosanna pulsa Enviar
    en WhatsApp. Si la cajita está vacía, no abre nada. */
 function mamFeedback(btn){
-  var box = btn.parentElement;
+  var box = btn.closest ? btn.closest('.fb') : btn.parentElement;
   var ta = box ? box.querySelector('textarea') : null;
   var txt = ta ? ta.value.trim() : '';
   if (!txt) { alert('Escribí tu comentario sobre esta pieza antes de enviarlo.'); if (ta) ta.focus(); return; }
@@ -1286,6 +1461,49 @@ function mamFeedback(btn){
   var url = 'https://wa.me/18456996606?text=' + encodeURIComponent('Sobre ' + piece + ': ' + txt);
   window.open(url, '_blank');
 }
+/* Copiar la nota al portapapeles (sin enviar nada). */
+function mamCopyNote(btn){
+  var box = btn.closest ? btn.closest('.fb') : btn.parentElement;
+  var ta = box ? box.querySelector('textarea') : null;
+  var txt = ta ? ta.value : '';
+  if (!txt.trim()) { alert('Escribí tu nota primero.'); if (ta) ta.focus(); return; }
+  function done(){ var old = btn.textContent; btn.textContent = 'Copied ✓'; setTimeout(function(){ btn.textContent = old; }, 1800); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(done, function(){ mamCopyFallback(txt); done(); });
+  } else { mamCopyFallback(txt); done(); }
+}
+function mamCopyFallback(txt){
+  var tmp = document.createElement('textarea');
+  tmp.value = txt; tmp.style.position = 'fixed'; tmp.style.opacity = '0';
+  document.body.appendChild(tmp); tmp.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(tmp);
+}
+/* Notas guardadas en este dispositivo (localStorage): lo que Rosanna
+   escribe en cada cajita se guarda al teclear y se restaura al volver.
+   Es solo local: el portal no tiene servidor y Daniel solo recibe la
+   nota si ella pulsa "Enviar por WhatsApp" o la copia y la manda. */
+(function(){
+  function mamNoteKey(ta){
+    var box = ta.closest ? ta.closest('.fb') : ta.parentElement;
+    var btn = box ? box.querySelector('[data-piece]') : null;
+    return 'mam_note_' + (btn ? btn.getAttribute('data-piece') : 'sin-pieza');
+  }
+  document.addEventListener('input', function(e){
+    var t = e.target;
+    if (t && t.tagName === 'TEXTAREA' && t.closest && t.closest('.fb')) {
+      try { localStorage.setItem(mamNoteKey(t), t.value); } catch (err) {}
+    }
+  });
+  function mamRestoreNotes(){
+    document.querySelectorAll('.fb textarea').forEach(function(t){
+      try { var v = localStorage.getItem(mamNoteKey(t)); if (v) t.value = v; } catch (err) {}
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mamRestoreNotes);
+  } else { mamRestoreNotes(); }
+})();
 </script>
 </body>
 </html>
@@ -1299,6 +1517,7 @@ PAGES = [
     ("inicio.html", "Inicio", "Inicio", "INICIO"),
     ("index.html", "Calendario · 10–30 nov", "Calendario", "CAL"),
     ("calendario-diciembre.html", "Calendario · Diciembre", "Diciembre", "CALDIC"),
+    ("carruseles.html", "Carruseles · Diciembre", "Carruseles", "CARRUSELES"),
     ("guiones.html", "Guiones · 26 reels", "Guiones", "SCRIPTS"),
     ("graficas.html", "Piezas gráficas · 15", "Gráficas", "GRAPHICS"),
     ("ofertas.html", "Ofertas · Q4 2026", "Ofertas", "OFFERS"),
@@ -1327,6 +1546,7 @@ def _fill(tpl):
     out = tpl.replace("__CSS__", CSS)
     out = out.replace("__CALENDAR__", cal_rows())
     out = out.replace("__CALENDAR_DIC__", cal_rows(CALENDAR_DIC))
+    out = out.replace("__CARRUSELES__", carruseles_rows())
     out = out.replace("__VALLURE__", vallure_rows())
     out = out.replace("__ANUNCIOS__", anuncios_rows())
     out = out.replace("__POLLS__", poll_rows())
