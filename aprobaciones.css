@@ -1,0 +1,56 @@
+/* Página de aprobaciones: letra grande y botones anchos, pensada para el celular. */
+.ap{font-size:18px;max-width:760px}
+.ap-msg{font-size:18px;padding:18px 0;color:var(--muted)}
+.ap-msg.error{color:#9b2c1f;font-weight:600}
+.ap-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px 22px}
+.ap-card h2{margin:0 0 10px}
+.ap-big{font-size:19px;line-height:1.5;margin:0 0 18px}
+.ap-help{font-size:16px;color:var(--muted)}
+.ap-login label{display:block;font-weight:600;margin-bottom:6px}
+.ap-login input{width:100%;font-size:20px;padding:14px;border:1.5px solid #cbbfa8;border-radius:10px;margin-bottom:14px;background:#fff}
+.ap-btn{display:inline-flex;justify-content:center;align-items:center;min-height:52px;padding:12px 20px;border-radius:10px;border:2px solid var(--brown);background:#fff;color:var(--brown);font-size:18px;font-weight:700;cursor:pointer}
+.ap-btn.primary{background:var(--brown);color:#fff}
+.ap-btn:disabled{opacity:.6;cursor:wait}
+.ap-login .ap-btn{width:100%}
+.ap-link{background:none;border:0;padding:8px 4px;color:var(--brown);text-decoration:underline;font-size:17px;cursor:pointer}
+.ap-sesion{font-size:16px;color:var(--muted);margin-bottom:14px;overflow-wrap:anywhere}
+.ap-cliente{display:block;margin-bottom:14px;font-weight:600}
+.ap-cliente select{font-size:18px;padding:10px;border-radius:8px;margin-left:8px}
+.ap-filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.ap-filtro{min-height:46px;padding:8px 14px;border-radius:999px;border:1.5px solid #cbbfa8;background:#fff;font-size:16px;cursor:pointer;color:var(--ink)}
+.ap-filtro[aria-pressed="true"]{background:var(--brown);border-color:var(--brown);color:#fff}
+.ap-lista{display:grid;gap:22px}
+.ap-pieza{background:var(--surface);border:1px solid var(--line);border-left:6px solid #d9c27a;border-radius:14px;padding:22px 20px;scroll-margin-top:96px}
+.ap-pieza.est-aprobada{border-left-color:#2f7a3d}
+.ap-pieza.est-con-cambios{border-left-color:#c0602a}
+.ap-pieza.ap-destacada{box-shadow:0 0 0 3px var(--gold)}
+.ap-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.ap-fecha{font-weight:700}
+.ap-estado{font-size:15px;font-weight:700;padding:5px 12px;border-radius:999px;background:#f6ebce;color:#6a5118}
+.est-aprobada .ap-estado{background:#dcefdc;color:#1f5a2a}
+.est-con-cambios .ap-estado{background:#f8e0d0;color:#8a3d12}
+.ap-pieza h2{font-size:24px;margin:12px 0 4px}
+.ap-meta{font-size:15px;color:var(--muted);margin:0 0 14px}
+.ap-img{display:block;margin:0 0 14px}
+.ap-img img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.ap-copy{margin:0 0 16px}
+.ap-copy summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.ap-copy div{white-space:pre-wrap;font-size:17px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}
+.ap-acciones{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ap-acciones .ap-btn{flex:1 1 170px}
+.ap-btn.ok{border-color:#2f7a3d;color:#1f5a2a}
+.ap-btn.ok[aria-pressed="true"]{background:#2f7a3d;color:#fff}
+.ap-btn.cambios{border-color:#c0602a;color:#8a3d12}
+.ap-btn.cambios[aria-pressed="true"]{background:#c0602a;color:#fff}
+.ap-aviso{min-height:1.4em;font-size:17px;margin:10px 0 0;font-weight:600}
+.ap-aviso a{font-weight:400;margin-left:4px}
+.ap-coment{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.ap-coment h3{font-size:18px;margin:0 0 8px}
+.ap-comentarios{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:10px}
+.ap-comentarios li{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.ap-comentarios p{margin:4px 0 0;white-space:pre-wrap}
+.ap-autor{font-size:14px;color:var(--muted)}
+.ap-coment textarea{width:100%;font-size:18px;padding:12px;border:1.5px solid #cbbfa8;border-radius:10px;margin-bottom:10px;background:#fff}
+.ap-coment .ap-btn{width:100%}
+.ap-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:600px){.ap-pieza{padding:18px 14px}.ap-pieza h2{font-size:22px}}

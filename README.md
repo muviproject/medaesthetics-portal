@@ -7,13 +7,14 @@ UX actualizada el 15-nov-2026; las métricas conservan sus fechas originales.
 
 Python 3, sin dependencias externas: `python -B gen.py`.
 
-`gen.py` contiene el contenido, las métricas y el acceso existentes. `ux.py`
+`gen.py` contiene el contenido y las métricas. `ux.py`
 organiza las páginas; `ux.css` y `ux.js` son compartidos. Editar las fuentes
 y regenerar; no editar solamente los HTML que reemplaza el siguiente build.
 
 ## Navegación
 
 - Resumen: `index.html` e `inicio.html`.
+- Aprobar: `aprobaciones.html` (piezas, estados y comentarios desde Supabase).
 - Calendario: `calendario.html`, piezas del 10–30 nov 2026.
 - Para revisar: `revision.html`; listado original en `pendientes.html`.
 - Resultados: `resultados.html`, enlaza anuncios, analítica y competencia.
@@ -24,9 +25,11 @@ ahora en `calendario.html`. `assets/` conserva las imágenes originales.
 
 ## Estados y aprobaciones
 
-Las piezas siguen en borrador. Las confirmaciones se envían por WhatsApp:
-abrir un enlace no envía el mensaje ni registra una aprobación. No hay base
-de datos compartida de estados. No inventar aprobaciones ni publicaciones.
+Las piezas de diciembre se aprueban en `aprobaciones.html`: el estado
+(pendiente / aprobada / con cambios) y los comentarios se guardan en la base
+de Supabase y los ve todo el equipo. El resto de las páginas sigue con el
+botón de WhatsApp, que no registra nada. No inventar aprobaciones ni
+publicaciones: aprobar una pieza en el portal no la publica.
 Las prioridades se definen en `ux.py` (`DECISIONS`); actualizar también las
 fuentes cuando Rosanna o Daniel confirmen una decisión.
 
@@ -40,10 +43,30 @@ Al actualizar las fuentes, revisar también los periodos en `ux.py`.
 No hay actualización automática configurada en este repo; cualquier proceso
 externo debe verificarse aparte.
 
+## Supabase (aprobaciones)
+
+- Proyecto `medaesthetics-portal` (organización MuViProject, región us-east-1).
+- Esquema, Row Level Security y bucket: `supabase/migrations/`.
+- Tablas: `piezas`, `comentarios` y `accesos` (quién entra y qué cliente ve:
+  rol `admin` ve todo, rol `cliente` ve solo su cliente).
+- Imágenes: bucket privado `piezas`, ruta `<cliente>/<AAAA-MM>/<archivo>`;
+  se muestran con enlaces firmados que vencen en una hora.
+- `supabase-config.js` lleva la URL y la clave publishable (pública por
+  diseño). La service_role key nunca va en este repo.
+- Login: enlace por email (sin contraseña). Un email que no está en
+  `accesos` puede entrar, pero no ve ninguna pieza.
+
+Dar acceso a alguien (SQL Editor de Supabase):
+
+    insert into public.accesos (email, rol, cliente)
+    values ('email@ejemplo.com', 'cliente', 'Med Aesthetics');
+
 ## Acceso y publicación
 
-Se conserva la cortina de acceso original y sus credenciales en `gen.py`.
-Es una cortina visual, no autenticación de servidor. No se añadieron usuarios,
-permisos ni servicios externos. Antes de publicar: regenerar, revisar enlaces,
-navegación, modal y filtros en móvil y escritorio. El contenido social sigue
-requiriendo la aprobación de Rosanna.
+Las páginas generadas son estáticas y públicas en GitHub Pages: la cortina
+de entrada solo se oculta si el navegador inició sesión, pero no protege su
+contenido. Lo protegido de verdad (login + Row Level Security) son las
+piezas, estados, comentarios e imágenes de `aprobaciones.html`. Las páginas
+llevan `noindex` para que no aparezcan en buscadores. Antes de publicar:
+regenerar, revisar enlaces, navegación, modal y filtros en móvil y
+escritorio. El contenido social sigue requiriendo la aprobación de Rosanna.

@@ -18,10 +18,9 @@ def fb(piece, label="Enviar comentario por WhatsApp",
     El nombre de la pieza es el mismo que usa el botón de aprobar de esa
     pieza. El JS (mamFeedback) abre WhatsApp con el mensaje prellenado
     "Sobre [pieza]: [comentario]"; nada se envía solo. El botón de copiar
-    (mamCopyNote) copia la nota al portapapeles. Las notas se guardan
-    además en el localStorage del navegador (ver el script del pie): si
-    Rosanna vuelve a la página, su nota sigue ahí; nada se guarda en el
-    servidor porque el portal es estático.
+    (mamCopyNote) copia la nota al portapapeles. No se guarda nada en el
+    navegador: las piezas de diciembre se aprueban y comentan en
+    aprobaciones.html, que guarda en Supabase.
     """
     return ('<div class="fb"><textarea rows="2" placeholder="%s"></textarea>'
             '<div class="fb-row"><button type="button" class="fb-btn" data-piece="%s" onclick="mamFeedback(this)">%s</button>'
@@ -589,7 +588,12 @@ for _i in range(1, 50):
     IMGS["vallure-org-%02d" % _i] = ["vallure/vallure-org-%02d.jpg" % _i]
 
 
-def cal_rows(rows=None):
+def portal_link(fecha, label="Aprobar o pedir cambios en el portal"):
+    """Enlace a la pieza en aprobaciones.html (estado y comentarios en Supabase)."""
+    return '<div class="approve"><a href="aprobaciones.html#p-%s">%s</a></div>' % (fecha, esc(label))
+
+def cal_rows(rows=None, portal=False):
+    """portal=True (diciembre): se aprueba y comenta en aprobaciones.html."""
     if rows is None:
         rows = CALENDAR
     out = []
@@ -604,13 +608,15 @@ def cal_rows(rows=None):
             '<article class="day%s"><span class="badge%s">%s</span> '
             '<div class="d">%s</div><div class="fmt">%s · %s</div><p>%s</p>'
             '%s%s%s%s'
-            '<div class="approve"><a href="%s" target="_blank" rel="noopener">Aprobar por WhatsApp</a></div>%s%s</article>' % (
+            '%s%s%s</article>' % (
                 empty, " warn" if warn else "", esc(fmt), esc(dia), esc(fmt), esc(fuente), esc(tema),
                 nets_pills(redes),
                 ('<div class="note">%s</div>' % esc(nota)) if nota and nota != "—" else "",
                 ('<div class="adapt">Adaptación: %s</div>' % esc(adapt)) if adapt else "",
                 thumbs,
-                wa(msg), pv_btn(), fb(piece)))
+                portal_link("2026-12-%02d" % int(dia.split()[1])) if portal else
+                '<div class="approve"><a href="%s" target="_blank" rel="noopener">Aprobar por WhatsApp</a></div>' % wa(msg),
+                pv_btn(), "" if portal else fb(piece)))
     return "\n".join(out)
 
 # ---------------------------------------------------------------- carruseles de diciembre
@@ -718,8 +724,6 @@ CARRUSELES_DIC = [
 def carruseles_rows():
     out = []
     for c in CARRUSELES_DIC:
-        piece = "el carrusel del %s: %s" % (c["dia"], c["title"])
-        msg = "Hola Daniel, apruebo " + piece
         if c["status"] == "ready":
             badge = '<span class="badge">🟢 Ready</span>'
         elif c["status"] == "draft":
@@ -736,21 +740,19 @@ def carruseles_rows():
         else:
             slides = ('<div class="note"><b>No publishable copy yet.</b> This carousel is blocked until Rosanna confirms '
                       '(1) the correct before/after order and (2) the patient’s written consent. '
-                      'The preview below shows only the structure, with a red BLOCKED banner — it must never be published as is.</div>')
+                      'The preview image in the portal shows only the structure, with a red BLOCKED banner — it must never be published as is.</div>')
             closing = ""
             cap = ""
         need_cls = "need blocked" if c["status"] == "blocked" else "need"
         need = ('<div class="%s"><b>What we need from you, Rosanna:</b><ul>%s</ul>%s</div>' % (
             need_cls, "".join("<li>%s</li>" % esc(n) for n in c["need"]),
             ("<br>" + esc(c["plan_b"])) if c.get("plan_b") else ""))
-        approve = ('<div class="approve"><a href="%s" target="_blank" rel="noopener">Approve this carousel by WhatsApp</a></div>' % wa(msg)) if c["status"] == "ready" else ""
+        approve = portal_link(c["date"], "Ver la imagen, aprobar o comentar en el portal")
         out.append(
             '<article class="day">%s<div class="d">%s</div><div class="fmt">Carousel · %s</div><p>%s</p>'
-            '<figure class="sheet"><img src="assets/carruseles/%s.png" alt="Preview: %s"></figure>%s%s%s%s%s%s%s</article>' % (
+            '%s%s%s%s%s%s</article>' % (
                 badge, esc(c["dia"]), esc(c["title"]), esc(c["desc"]),
-                c["date"], esc(c["title"]), slides, closing, cap, need, approve, pv_btn(),
-                fb(piece, label="Send note by WhatsApp",
-                   placeholder="Write your note about this carousel here…", copy_label="Copy note")))
+                slides, closing, cap, need, approve, pv_btn()))
     return "\n".join(out)
 
 def poll_rows():
@@ -1133,72 +1135,37 @@ TPL = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
 <title>Med Aesthetics Miami — Portal del cliente · MuViProject</title>
 <style>__CSS__</style>
 </head>
 <body>
-<!-- ============================================================
-     CONFIGURACIÓN DEL ACCESO (editar acá para cambiar la clave)
-     La contraseña de este portal es una CORTINA VISUAL, no
-     seguridad real: al ser un sitio estático (GitHub Pages),
-     cualquiera que lea el código puede verla. Para acceso
-     protegido de verdad, usar Cloudflare Access.
-     ============================================================ -->
-<script>
-var PORTAL_PASSWORD = "MedAesthetics2026";
-var PORTAL_EMAIL_DOMAIN = "@medaestheticsmiami.com";
-</script>
 
 <div id="gate">
   <div class="gate-card">
     <div class="brand" style="color:#e3b533;font-size:15px;letter-spacing:2px">MED AESTHETICS MIAMI</div>
     <h1>Portal del cliente</h1>
     <div class="sub">MuViProject · Contenido en revisión — nada se publica sin la aprobación de Rosanna</div>
-    <form id="gate-form">
-      <label for="gate-email">Email</label>
-      <input id="gate-email" type="email" placeholder="info@medaestheticsmiami.com" autocomplete="username" required>
-      <label for="gate-pass">Contraseña</label>
-      <input id="gate-pass" type="password" placeholder="Contraseña" autocomplete="current-password" required>
-      <div id="gate-err"></div>
-      <div style="margin-top:16px"><button class="btn" type="submit" style="width:100%">Entrar al portal</button></div>
-    </form>
+    <p style="margin:0 0 18px;font-size:16px">Para entrar, usá tu email: te mandamos un enlace y listo, sin contraseña.</p>
+    <a class="btn" href="aprobaciones.html" style="display:block;font-size:17px">Entrar con mi email</a>
     <div class="gate-note">Acceso para Rosanna y el equipo de Med Aesthetics Miami.<br>¿Problemas para entrar? Escribinos por WhatsApp al (845) 699-6606.</div>
   </div>
 </div>
 <script>
 (function(){
+  // Cortina visual: se oculta si este navegador ya inició sesión en el
+  // portal (Supabase Auth). El contenido de estas páginas es estático y
+  // público en GitHub Pages; lo que sí queda protegido por login y Row
+  // Level Security son las piezas, estados, comentarios e imágenes de
+  // aprobaciones.html.
   var gate = document.getElementById('gate');
-  // Enlace sin login: ?acceso=<contraseña> entra directo y deja la
-  // sesión marcada. Es la misma cortina visual de siempre: la clave ya
-  // está en el código de la página, el enlace solo evita teclearla.
-  // No compartir el enlace fuera del equipo: quien lo tenga, entra.
-  try {
-    if (new URLSearchParams(window.location.search).get('acceso') === PORTAL_PASSWORD) {
-      sessionStorage.setItem('mam_auth', '1');
-    }
-  } catch(e){}
-  try { if (sessionStorage.getItem('mam_auth') === '1') { gate.classList.add('hidden'); } } catch(e){}
-  document.getElementById('gate-form').addEventListener('submit', function(ev){
-    ev.preventDefault();
-    var email = document.getElementById('gate-email').value.trim().toLowerCase();
-    var pass = document.getElementById('gate-pass').value;
-    var err = document.getElementById('gate-err');
-    if (email.slice(-PORTAL_EMAIL_DOMAIN.length) !== PORTAL_EMAIL_DOMAIN) {
-      err.textContent = 'Usá tu email de Med Aesthetics Miami (@medaestheticsmiami.com).';
-      return;
-    }
-    if (pass !== PORTAL_PASSWORD) {
-      err.textContent = 'Contraseña incorrecta. Revisala e intentá de nuevo.';
-      return;
-    }
-    try { sessionStorage.setItem('mam_auth', '1'); } catch(e){}
-    gate.classList.add('hidden');
-    window.scrollTo(0, 0);
-  });
+  var conSesion = false;
+  try { conSesion = !!localStorage.getItem('sb-ygxmoxkclhdakqlqonlc-auth-token'); } catch(e){}
+  if (conSesion || location.pathname.indexOf('aprobaciones.html') !== -1) gate.classList.add('hidden');
 })();
 </script>
 
-<div class="topbar"><div class="wrap"><span>Med Aesthetics Miami · Portal del cliente — MuViProject</span><span><a href="#" onclick="try{sessionStorage.removeItem('mam_auth')}catch(e){};location.reload();return false;">Salir</a></span></div></div>
+<div class="topbar"><div class="wrap"><span>Med Aesthetics Miami · Portal del cliente — MuViProject</span><span><a href="aprobaciones.html#salir">Salir</a></span></div></div>
 __NAV__
 
 <!-- PAGE:INICIO-START -->
@@ -1479,31 +1446,6 @@ function mamCopyFallback(txt){
   try { document.execCommand('copy'); } catch (e) {}
   document.body.removeChild(tmp);
 }
-/* Notas guardadas en este dispositivo (localStorage): lo que Rosanna
-   escribe en cada cajita se guarda al teclear y se restaura al volver.
-   Es solo local: el portal no tiene servidor y Daniel solo recibe la
-   nota si ella pulsa "Enviar por WhatsApp" o la copia y la manda. */
-(function(){
-  function mamNoteKey(ta){
-    var box = ta.closest ? ta.closest('.fb') : ta.parentElement;
-    var btn = box ? box.querySelector('[data-piece]') : null;
-    return 'mam_note_' + (btn ? btn.getAttribute('data-piece') : 'sin-pieza');
-  }
-  document.addEventListener('input', function(e){
-    var t = e.target;
-    if (t && t.tagName === 'TEXTAREA' && t.closest && t.closest('.fb')) {
-      try { localStorage.setItem(mamNoteKey(t), t.value); } catch (err) {}
-    }
-  });
-  function mamRestoreNotes(){
-    document.querySelectorAll('.fb textarea').forEach(function(t){
-      try { var v = localStorage.getItem(mamNoteKey(t)); if (v) t.value = v; } catch (err) {}
-    });
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', mamRestoreNotes);
-  } else { mamRestoreNotes(); }
-})();
 </script>
 </body>
 </html>
@@ -1545,7 +1487,7 @@ def _page_section(tpl, name):
 def _fill(tpl):
     out = tpl.replace("__CSS__", CSS)
     out = out.replace("__CALENDAR__", cal_rows())
-    out = out.replace("__CALENDAR_DIC__", cal_rows(CALENDAR_DIC))
+    out = out.replace("__CALENDAR_DIC__", cal_rows(CALENDAR_DIC, portal=True))
     out = out.replace("__CARRUSELES__", carruseles_rows())
     out = out.replace("__VALLURE__", vallure_rows())
     out = out.replace("__ANUNCIOS__", anuncios_rows())
@@ -1577,141 +1519,6 @@ def build():
     from ux import enhance
     return enhance(_build_legacy(), globals())
 
-README_LEGACY = """# Med Aesthetics Miami — Portal del cliente (MuViProject)
-
-Portal visual para Rosanna Bermejo (Med Aesthetics Miami): calendarios de
-noviembre (10–30 nov 2026) y diciembre (1–31 dic 2026), banco de 26 guiones
-de reels, 15 piezas gráficas y ofertas Q4 verificadas.
-Todo es BORRADOR: nada se publica sin la aprobación de Rosanna.
-Regla de publicación: cada pieza se adapta y se publica en todas las
-plataformas que aceptan su formato (reel → Reels/Shorts; carrusel →
-carrusel de fotos; estática → foto o Comunidad).
-
-## Contenido de Vallure — para aprobar (10-nov-2026)
-
-Sección con todo lo que hizo Vallure Agency y está publicado o corriendo:
-10 anuncios de Meta Ads (lo visible en la Biblioteca de Anuncios) y
-49 posteos orgánicos de Instagram (29-may a 29-oct-2026). Cada tarjeta
-lleva su texto y el link al original para ver el visual, con los botones
-de aprobar, vista previa y feedback de siempre.
-Detalle y limitaciones en
-`../med-aesthetics-materiales/inventario-anuncios-vallure.md`: la cuenta
-publicitaria no está habilitada para Ads MCP (sin acceso por API a las
-49 campañas) y los visuales no se pudieron descargar desde el entorno
-(la Biblioteca devuelve 403; instagram-cli no expone las imágenes).
-
-## Acceso (contraseña simple)
-
-El portal pide email + contraseña antes de mostrar el contenido.
-
-- **Email aceptado:** cualquier `@medaestheticsmiami.com` (sugerido: `info@medaestheticsmiami.com`).
-- **Contraseña actual:** `MedAesthetics2026`
-- **Enlace sin login:** agregar `?acceso=MedAesthetics2026` a cualquier página
-  (ej. `calendario-diciembre.html?acceso=MedAesthetics2026`). Entra directo
-  sin pedir email ni contraseña. Quien tenga ese enlace entra: no
-  compartirlo fuera del equipo.
-
-### Cómo cambiar la contraseña
-
-Editar en `gen.py` (constante `PORTAL_PASSWORD` dentro del TPL, bien visible,
-con el comentario `CONFIGURACIÓN DEL ACCESO`) y regenerar (`python3 gen.py`):
-
-```js
-var PORTAL_PASSWORD = "MedAesthetics2026";
-```
-
-Cambiar el valor entre comillas, hacer commit y push. No hay nada más que tocar.
-
-> **Aviso honesto:** esta contraseña es una **cortina visual, no seguridad real**.
-> Al ser un sitio estático (GitHub Pages), cualquiera que lea el código fuente
-> puede verla. Para acceso protegido de verdad, usar Cloudflare Access
-> (gratis, con código por email) en lugar de esta contraseña.
-
-## Imágenes
-
-El portal funciona con o sin imágenes. Si existen, las usa; si no, muestra un
-gradiente con los colores de marca (no se rompe nada):
-
-- `assets/hero.png` — foto principal del hero (portada).
-- `assets/flatlay.png` — imagen de la sección de piezas gráficas.
-- `assets/texture.png` — imagen de la banda de la sección de ofertas.
-
-Las imágenes llegan aparte (desde ChatGPT) y se suben a `assets/` con esos
-nombres exactos. No usar fotos reales de pacientes ni antes/después sin
-consentimiento.
-
-## Estructura
-
-- Páginas (todas autocontenidas: CSS/JS inline, sin CDN, sin Google
-  Fonts, sin imágenes externas; stack de fuentes del sistema). Todas
-  llevan el mismo menú superior (siempre visible, también en el celular)
-  y la misma puerta de acceso con contraseña:
-  - `index.html` — Calendario 10–30 nov (la landing, la que se abre al
-    entrar al portal).
-  - `inicio.html` — Bienvenida + «Por qué Med Aesthetics Miami».
-  - `guiones.html` — Banco de 26 guiones de reels.
-  - `graficas.html` — 15 piezas gráficas.
-  - `ofertas.html` — Ofertas Q4 verificadas + Black Friday.
-  - `vallure.html` — Contenido de Vallure (10 anuncios + 49 posts).
-  - `anuncios.html` — Anuncios en simple: métricas reales de Ads Manager
-    (leídas el 1-dic-2026, rango 1-nov al 30-nov-2026), con veredicto
-    por aviso (va bien / regular / va mal) y recomendaciones reales.
-    Se actualiza una vez por día. Los números viven en
-    `../med-aesthetics-materiales/anuncios-metricas-2026-12-04.json`.
-  - `competencia.html` — Competencia: engagement en Miami (Med 0,115%, la
-    mejor de las comparables pero muy bajo) y top 10 nacional por
-    interacción, con la advertencia honesta (solo 2 medianas medidas de
-    verdad) y actualización semanal. Medido el 10-nov-2026.
-  - `encuestas.html` — 5 encuestas compañeras propuestas.
-  - `pendientes.html` — Pendientes de confirmación.
-  Para agregar una página: una línea en `PAGES` de `gen.py` + su sección
-  en el TPL con marcadores `<!-- PAGE:X-START -->` / `<!-- PAGE:X-END -->`.
-- `assets/` — solo las 3 imágenes opcionales de arriba + `assets/vallure/`
-  (visuales embebidos del contenido de Vallure).
-
-## Publicación
-
-- Repo: `muviproject/medaesthetics-portal` (organización `muviproject`).
-- GitHub Pages: rama `main`, raíz.
-- URL pública: https://muviproject.github.io/medaesthetics-portal/
-- Subdominio previsto (DNS en Namecheap, lo hace Daniel): CNAME
-  `medaesthetics.muviproject.com` → `muviproject.github.io`.
-
-## Aprobaciones
-
-El sitio estático no guarda aprobaciones. Cada pieza tiene un botón
-"Aprobar por WhatsApp" que abre WhatsApp a Daniel (+1 845-699-6606) con el
-mensaje prellenado. La aprobación sigue siendo por WhatsApp, como hasta ahora.
-
-### Comentarios (feedback)
-
-Cada pieza tiene además una cajita "Escribí tu comentario sobre esta pieza…"
-con un botón "Enviar comentario por WhatsApp". Si la cajita está vacía, el
-portal pide que se escriba algo y no abre nada. Si tiene texto, abre WhatsApp
-a Daniel con el mensaje prellenado `Sobre [nombre de la pieza]: [comentario]`,
-con el mismo nombre de pieza que usa el botón de aprobar. Como con las
-aprobaciones, nada se envía solo: el mensaje se manda solo cuando Rosanna
-pulsa Enviar en WhatsApp. El portal no guarda comentarios.
-
-### Redes: cápsulas de color
-
-Donde se publica cada pieza se muestra con cápsulas con el color de cada
-marca (definidas una sola vez en el CSS de `gen.py`: `.net-ig` gradiente de
-Instagram, `.net-fb` #1877F2, `.net-tt` negro con borde cian #25F4EE y
-acento rojo #FE2C55, `.net-yt` #FF0000). Para cambiar un color, se edita
-esa clase en `gen.py` y se regenera; todo el portal usa la misma definición.
-
-### Vista previa (popup)
-
-Cada pieza tiene un botón "Vista previa" que abre un modal con el detalle
-completo de esa pieza (título, fecha, formato, redes, estado y, según el
-tipo, hook + cuerpo + CTA + caption, o descripción y qué falta), con los
-botones de aprobar y de feedback de esa pieza adentro. Cierra con la X, con
-clic fuera del popup, o con Escape; mientras está abierto, el fondo no hace
-scroll. En el celular el modal es una lámina de ~94vw y ~90vh, con el botón
-de cerrar grande y alcanzable.
-"""
-
 README = """# Med Aesthetics Miami — Portal del cliente
 
 Espacio de trabajo para Rosanna y MuViProject. GitHub Pages, rama main, raíz.
@@ -1721,13 +1528,14 @@ UX actualizada el 15-nov-2026; las métricas conservan sus fechas originales.
 
 Python 3, sin dependencias externas: `python -B gen.py`.
 
-`gen.py` contiene el contenido, las métricas y el acceso existentes. `ux.py`
+`gen.py` contiene el contenido y las métricas. `ux.py`
 organiza las páginas; `ux.css` y `ux.js` son compartidos. Editar las fuentes
 y regenerar; no editar solamente los HTML que reemplaza el siguiente build.
 
 ## Navegación
 
 - Resumen: `index.html` e `inicio.html`.
+- Aprobar: `aprobaciones.html` (piezas, estados y comentarios desde Supabase).
 - Calendario: `calendario.html`, piezas del 10–30 nov 2026.
 - Para revisar: `revision.html`; listado original en `pendientes.html`.
 - Resultados: `resultados.html`, enlaza anuncios, analítica y competencia.
@@ -1738,9 +1546,11 @@ ahora en `calendario.html`. `assets/` conserva las imágenes originales.
 
 ## Estados y aprobaciones
 
-Las piezas siguen en borrador. Las confirmaciones se envían por WhatsApp:
-abrir un enlace no envía el mensaje ni registra una aprobación. No hay base
-de datos compartida de estados. No inventar aprobaciones ni publicaciones.
+Las piezas de diciembre se aprueban en `aprobaciones.html`: el estado
+(pendiente / aprobada / con cambios) y los comentarios se guardan en la base
+de Supabase y los ve todo el equipo. El resto de las páginas sigue con el
+botón de WhatsApp, que no registra nada. No inventar aprobaciones ni
+publicaciones: aprobar una pieza en el portal no la publica.
 Las prioridades se definen en `ux.py` (`DECISIONS`); actualizar también las
 fuentes cuando Rosanna o Daniel confirmen una decisión.
 
@@ -1754,13 +1564,33 @@ Al actualizar las fuentes, revisar también los periodos en `ux.py`.
 No hay actualización automática configurada en este repo; cualquier proceso
 externo debe verificarse aparte.
 
+## Supabase (aprobaciones)
+
+- Proyecto `medaesthetics-portal` (organización MuViProject, región us-east-1).
+- Esquema, Row Level Security y bucket: `supabase/migrations/`.
+- Tablas: `piezas`, `comentarios` y `accesos` (quién entra y qué cliente ve:
+  rol `admin` ve todo, rol `cliente` ve solo su cliente).
+- Imágenes: bucket privado `piezas`, ruta `<cliente>/<AAAA-MM>/<archivo>`;
+  se muestran con enlaces firmados que vencen en una hora.
+- `supabase-config.js` lleva la URL y la clave publishable (pública por
+  diseño). La service_role key nunca va en este repo.
+- Login: enlace por email (sin contraseña). Un email que no está en
+  `accesos` puede entrar, pero no ve ninguna pieza.
+
+Dar acceso a alguien (SQL Editor de Supabase):
+
+    insert into public.accesos (email, rol, cliente)
+    values ('email@ejemplo.com', 'cliente', 'Med Aesthetics');
+
 ## Acceso y publicación
 
-Se conserva la cortina de acceso original y sus credenciales en `gen.py`.
-Es una cortina visual, no autenticación de servidor. No se añadieron usuarios,
-permisos ni servicios externos. Antes de publicar: regenerar, revisar enlaces,
-navegación, modal y filtros en móvil y escritorio. El contenido social sigue
-requiriendo la aprobación de Rosanna.
+Las páginas generadas son estáticas y públicas en GitHub Pages: la cortina
+de entrada solo se oculta si el navegador inició sesión, pero no protege su
+contenido. Lo protegido de verdad (login + Row Level Security) son las
+piezas, estados, comentarios e imágenes de `aprobaciones.html`. Las páginas
+llevan `noindex` para que no aparezcan en buscadores. Antes de publicar:
+regenerar, revisar enlaces, navegación, modal y filtros en móvil y
+escritorio. El contenido social sigue requiriendo la aprobación de Rosanna.
 """
 
 if __name__ == "__main__":

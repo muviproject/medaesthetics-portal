@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
 <title>Med Aesthetics Miami — Analítica web · Portal del cliente</title>
 <style>
 :root{--gold:#e3b533;--gray:#606163;--ink:#2b2b2b;--light:#f2f9ff;--cream:#ecf0e4;--brown:#4b3618;--white:#fff}
@@ -178,69 +179,33 @@ footer a{color:var(--gold)}
 <link rel="stylesheet" href="ux.css">
 </head>
 <body><a class="skip-link" href="#contenido">Saltar al contenido</a>
-<!-- ============================================================
-     CONFIGURACIÓN DEL ACCESO (editar acá para cambiar la clave)
-     La contraseña de este portal es una CORTINA VISUAL, no
-     seguridad real: al ser un sitio estático (GitHub Pages),
-     cualquiera que lea el código puede verla. Para acceso
-     protegido de verdad, usar Cloudflare Access.
-     ============================================================ -->
-<script>
-var PORTAL_PASSWORD = "MedAesthetics2026";
-var PORTAL_EMAIL_DOMAIN = "@medaestheticsmiami.com";
-</script>
 
 <div id="gate">
   <div class="gate-card">
     <div class="brand" style="color:#e3b533;font-size:15px;letter-spacing:2px">MED AESTHETICS MIAMI</div>
     <h1>Portal del cliente</h1>
     <div class="sub">MuViProject · Contenido en revisión — nada se publica sin la aprobación de Rosanna</div>
-    <form id="gate-form">
-      <label for="gate-email">Email</label>
-      <input id="gate-email" type="email" placeholder="info@medaestheticsmiami.com" autocomplete="username" required>
-      <label for="gate-pass">Contraseña</label>
-      <input id="gate-pass" type="password" placeholder="Contraseña" autocomplete="current-password" required>
-      <div id="gate-err"></div>
-      <div style="margin-top:16px"><button class="btn" type="submit" style="width:100%">Entrar al portal</button></div>
-    </form>
+    <p style="margin:0 0 18px;font-size:16px">Para entrar, usá tu email: te mandamos un enlace y listo, sin contraseña.</p>
+    <a class="btn" href="aprobaciones.html" style="display:block;font-size:17px">Entrar con mi email</a>
     <div class="gate-note">Acceso para Rosanna y el equipo de Med Aesthetics Miami.<br>¿Problemas para entrar? Escribinos por WhatsApp al (845) 699-6606.</div>
   </div>
 </div>
 <script>
 (function(){
+  // Cortina visual: se oculta si este navegador ya inició sesión en el
+  // portal (Supabase Auth). El contenido de estas páginas es estático y
+  // público en GitHub Pages; lo que sí queda protegido por login y Row
+  // Level Security son las piezas, estados, comentarios e imágenes de
+  // aprobaciones.html.
   var gate = document.getElementById('gate');
-  // Enlace sin login: ?acceso=<contraseña> entra directo y deja la
-  // sesión marcada. Es la misma cortina visual de siempre: la clave ya
-  // está en el código de la página, el enlace solo evita teclearla.
-  // No compartir el enlace fuera del equipo: quien lo tenga, entra.
-  try {
-    if (new URLSearchParams(window.location.search).get('acceso') === PORTAL_PASSWORD) {
-      sessionStorage.setItem('mam_auth', '1');
-    }
-  } catch(e){}
-  try { if (sessionStorage.getItem('mam_auth') === '1') { gate.classList.add('hidden'); } } catch(e){}
-  document.getElementById('gate-form').addEventListener('submit', function(ev){
-    ev.preventDefault();
-    var email = document.getElementById('gate-email').value.trim().toLowerCase();
-    var pass = document.getElementById('gate-pass').value;
-    var err = document.getElementById('gate-err');
-    if (email.slice(-PORTAL_EMAIL_DOMAIN.length) !== PORTAL_EMAIL_DOMAIN) {
-      err.textContent = 'Usá tu email de Med Aesthetics Miami (@medaestheticsmiami.com).';
-      return;
-    }
-    if (pass !== PORTAL_PASSWORD) {
-      err.textContent = 'Contraseña incorrecta. Revisala e intentá de nuevo.';
-      return;
-    }
-    try { sessionStorage.setItem('mam_auth', '1'); } catch(e){}
-    gate.classList.add('hidden');
-    window.scrollTo(0, 0);
-  });
+  var conSesion = false;
+  try { conSesion = !!localStorage.getItem('sb-ygxmoxkclhdakqlqonlc-auth-token'); } catch(e){}
+  if (conSesion || location.pathname.indexOf('aprobaciones.html') !== -1) gate.classList.add('hidden');
 })();
 </script>
 
-<div class="topbar"><div class="wrap"><span>Med Aesthetics Miami · Portal del cliente — MuViProject</span><span><a href="#" onclick="try{sessionStorage.removeItem('mam_auth')}catch(e){};location.reload();return false;">Salir</a></span></div></div>
-<nav class="nav" aria-label="Navegación principal"><div class="wrap"><a href="index.html">Resumen</a><a href="calendario.html">Calendario</a><a href="calendario-diciembre.html">Diciembre</a><a href="carruseles.html">Carruseles</a><a href="revision.html">Para revisar</a><a href="resultados.html" class="active" aria-current="page">Resultados</a><a href="biblioteca.html">Biblioteca</a></div></nav><main id="contenido"><div class="wrap ux-breadcrumb"><a href="resultados.html">Resultados</a><span aria-hidden="true"> / </span><span>Analítica</span></div>
+<div class="topbar"><div class="wrap"><span>Med Aesthetics Miami · Portal del cliente — MuViProject</span><span><a href="aprobaciones.html#salir">Salir</a></span></div></div>
+<nav class="nav" aria-label="Navegación principal"><div class="wrap"><a href="index.html">Resumen</a><a href="aprobaciones.html">Aprobar</a><a href="calendario.html">Calendario</a><a href="calendario-diciembre.html">Diciembre</a><a href="carruseles.html">Carruseles</a><a href="revision.html">Para revisar</a><a href="resultados.html" class="active" aria-current="page">Resultados</a><a href="biblioteca.html">Biblioteca</a></div></nav><main id="contenido"><div class="wrap ux-breadcrumb"><a href="resultados.html">Resultados</a><span aria-hidden="true"> / </span><span>Analítica</span></div>
 
 
 <section style="background:#fff"><div class="wrap">
@@ -361,31 +326,6 @@ function mamCopyFallback(txt){
   try { document.execCommand('copy'); } catch (e) {}
   document.body.removeChild(tmp);
 }
-/* Notas guardadas en este dispositivo (localStorage): lo que Rosanna
-   escribe en cada cajita se guarda al teclear y se restaura al volver.
-   Es solo local: el portal no tiene servidor y Daniel solo recibe la
-   nota si ella pulsa "Enviar por WhatsApp" o la copia y la manda. */
-(function(){
-  function mamNoteKey(ta){
-    var box = ta.closest ? ta.closest('.fb') : ta.parentElement;
-    var btn = box ? box.querySelector('[data-piece]') : null;
-    return 'mam_note_' + (btn ? btn.getAttribute('data-piece') : 'sin-pieza');
-  }
-  document.addEventListener('input', function(e){
-    var t = e.target;
-    if (t && t.tagName === 'TEXTAREA' && t.closest && t.closest('.fb')) {
-      try { localStorage.setItem(mamNoteKey(t), t.value); } catch (err) {}
-    }
-  });
-  function mamRestoreNotes(){
-    document.querySelectorAll('.fb textarea').forEach(function(t){
-      try { var v = localStorage.getItem(mamNoteKey(t)); if (v) t.value = v; } catch (err) {}
-    });
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', mamRestoreNotes);
-  } else { mamRestoreNotes(); }
-})();
 </script>
 <script src="ux.js" defer></script>
 </body>

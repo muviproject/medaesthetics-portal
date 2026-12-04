@@ -8,7 +8,7 @@ import re
 from urllib.parse import quote
 
 E = html.escape
-NAV = [('index.html', 'Resumen'), ('calendario.html', 'Calendario'),
+NAV = [('index.html', 'Resumen'), ('aprobaciones.html', 'Aprobar'), ('calendario.html', 'Calendario'),
        ('calendario-diciembre.html', 'Diciembre'),
     ('carruseles.html', 'Carruseles'),
        ('revision.html', 'Para revisar'), ('resultados.html', 'Resultados'),
@@ -91,7 +91,7 @@ def dashboard(g):
 
 def review():
     return section(lead('Decisiones y aprobaciones', 'Para revisar', 'Primero, las confirmaciones que necesita el equipo para avanzar.') + '''
-      <p class="ux-callout">Las respuestas se envían por WhatsApp. Abrir el mensaje no registra una aprobación: envíalo y el equipo confirmará el estado.</p>
+      <p class="ux-callout">Las piezas de diciembre se aprueban y comentan en <a href="aprobaciones.html">Aprobar</a>: queda guardado y Daniel lo ve al momento. Las decisiones de abajo se siguen respondiendo por WhatsApp.</p>
       ''' + decisions() + '''<div class="ux-section-title"><h2>Revisar el contenido</h2></div>
       <div class="ux-actions">''' + link('calendario.html', 'Piezas del calendario') + link('carruseles.html', 'Carruseles de diciembre') + link('guiones.html', 'Guiones') + link('graficas.html', 'Diseños') + '''</div>
       <details class="ux-disclosure"><summary>Otros pendientes y antecedentes</summary><p>Consulta también accesos a redes, publicaciones anteriores y material de archivo.</p>''' + link('pendientes.html', 'Ver listado completo') + '</details>')
@@ -187,8 +187,21 @@ def compact_cards(content):
         if not cut:
             return card
         intro, detail = card[:cut.start()], card[cut.start():-10]
-        return intro + ''.join(thumbs) + '<span class="ux-status">Borrador · por revisar</span><details class="ux-disclosure"><summary>Revisar pieza y responder</summary>' + detail + '<p class="ux-meta">La respuesta se envía por WhatsApp; el portal no la registra automáticamente.</p></details></article>'
+        meta = ('Se aprueba y comenta en la página Aprobar; queda guardado.' if 'aprobaciones.html' in detail
+                else 'La respuesta se envía por WhatsApp; el portal no la registra automáticamente.')
+        return intro + ''.join(thumbs) + '<span class="ux-status">Borrador · por revisar</span><details class="ux-disclosure"><summary>Revisar pieza y responder</summary>' + detail + '<p class="ux-meta">' + meta + '</p></details></article>'
     return re.sub(r'<article\b[^>]*>.*?</article>', compact, content, flags=re.S)
+
+
+def approvals():
+    """Página de aprobaciones: el contenido lo arma aprobaciones.js desde Supabase."""
+    return section(lead('Aprobaciones', 'Aprobar piezas',
+                        'Mirá cada pieza, aprobala o pedí cambios. Lo que marques queda guardado y Daniel lo ve al momento.') + '''
+      <div id="ap-app" class="ap" aria-live="polite"><p class="ap-msg">Cargando…</p></div>
+      <noscript><p>Para aprobar piezas hace falta tener JavaScript activado.</p></noscript>
+      <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+      <script src="supabase-config.js"></script>
+      <script src="aprobaciones.js" defer></script>''')
 
 
 def enhance(pages, g):
@@ -202,12 +215,15 @@ def enhance(pages, g):
     pages['anuncios.html'] = head + ads_report(g, ads_old) + tail
     for filename, content in [('index.html', dashboard(g)), ('inicio.html', dashboard(g)),
                               ('revision.html', review()), ('resultados.html', results(g)),
-                              ('biblioteca.html', library())]:
+                              ('biblioteca.html', library()), ('aprobaciones.html', approvals())]:
         pages[filename] = head + content + tail
-    labels = dict(NAV, **{'inicio.html': 'Resumen', 'anuncios.html': 'Anuncios'})
+    labels = dict(NAV, **{'inicio.html': 'Resumen', 'anuncios.html': 'Anuncios', 'aprobaciones.html': 'Aprobar piezas'})
     for filename, page in list(pages.items()):
         page = re.sub(r'<nav class="nav">.*?</nav>', navigation(filename), page, count=1, flags=re.S)
-        page = page.replace('</head>', '<link rel="stylesheet" href="ux.css">\n</head>')
+        extra_css = '<link rel="stylesheet" href="aprobaciones.css">\n' if filename == 'aprobaciones.html' else ''
+        page = page.replace('</head>', '<link rel="stylesheet" href="ux.css">\n' + extra_css + '</head>')
+        # Imágenes: cargan recién cuando se acercan a la pantalla.
+        page = re.sub(r'<img (?![^>]*loading=)', '<img loading="lazy" ', page)
         page = page.replace('</body>', '<script src="ux.js" defer></script>\n</body>')
         start = page.index('</nav>') + len('</nav>')
         end = page.index('<footer>')
@@ -217,7 +233,7 @@ def enhance(pages, g):
         # Each route has a meaningful visible main heading.
         if '<h1' not in content:
             content = content.replace('<h2', '<h1', 1).replace('</h2>', '</h1>', 1)
-        if filename not in ('index.html', 'inicio.html', 'revision.html', 'resultados.html', 'biblioteca.html'):
+        if filename not in ('index.html', 'inicio.html', 'revision.html', 'resultados.html', 'biblioteca.html', 'aprobaciones.html'):
             group = GROUP.get(filename, 'calendario.html' if filename == 'calendario.html' else 'biblioteca.html')
             content = f'<div class="wrap ux-breadcrumb"><a href="{group}">{dict(NAV)[group]}</a><span aria-hidden="true"> / </span><span>{E(next((p[2] for p in g["PAGES"] if p[0] == filename), "Calendario"))}</span></div>' + content
         page = page[:start] + '<main id="contenido">' + content + '</main>' + page[end:]
