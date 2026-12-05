@@ -19,8 +19,8 @@
 .ap-filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
 .ap-filtro{min-height:46px;padding:8px 14px;border-radius:999px;border:1.5px solid #cbbfa8;background:#fff;font-size:16px;cursor:pointer;color:var(--ink)}
 .ap-filtro[aria-pressed="true"]{background:var(--brown);border-color:var(--brown);color:#fff}
-.ap-lista{display:grid;gap:22px}
-.ap-pieza{background:var(--surface);border:1px solid var(--line);border-left:6px solid #d9c27a;border-radius:14px;padding:22px 20px;scroll-margin-top:96px}
+.ap-lista{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.ap-pieza{min-width:0;background:var(--surface);border:1px solid var(--line);border-left:6px solid #d9c27a;border-radius:14px;padding:22px 20px;scroll-margin-top:80px;overflow-wrap:anywhere}
 .ap-pieza.est-aprobada{border-left-color:#2f7a3d}
 .ap-pieza.est-con-cambios{border-left-color:#c0602a}
 .ap-pieza.ap-destacada{box-shadow:0 0 0 3px var(--gold)}
@@ -32,7 +32,7 @@
 .ap-pieza h2{font-size:24px;margin:12px 0 4px}
 .ap-meta{font-size:15px;color:var(--muted);margin:0 0 14px}
 .ap-img{display:block;margin:0 0 14px}
-.ap-img img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.ap-img img{display:block;width:auto;max-width:100%;height:auto;margin-inline:auto;border-radius:10px;border:1px solid var(--line)}
 .ap-copy{margin:0 0 16px}
 .ap-copy summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 .ap-copy div{white-space:pre-wrap;font-size:17px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}
@@ -53,24 +53,23 @@
 .ap-coment textarea{width:100%;font-size:18px;padding:12px;border:1.5px solid #cbbfa8;border-radius:10px;margin-bottom:10px;background:#fff}
 .ap-coment .ap-btn{width:100%}
 .ap-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media (max-width:600px){.ap-pieza{padding:18px 14px}.ap-pieza h2{font-size:22px}}
-/* Visor de carrusel en las piezas de diciembre: la nota de bloqueado usa el
-   mismo estilo que .day .note de la página de Carruseles. */
-.ap-pieza .note{font-size:13px;color:#8a6d00;background:#fdf6e0;border-radius:8px;padding:8px 10px;margin-top:10px}
-/* Escritorio: dos columnas en las piezas con visor — el visor a la izquierda
-   y el texto y las acciones (texto, aprobar, comentarios) a la derecha. En
-   celular se apila: visor arriba, texto y acciones abajo. Todas las filas
-   son explícitas para que el encabezado (fecha, título, red) quede siempre
-   arriba, encima del visor. */
-@media(min-width:900px){
-  .ap-pieza:has(> .swipe, > .ap-bloqueado){display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);column-gap:28px;align-items:start}
-  .ap-pieza:has(> .swipe, > .ap-bloqueado) > .ap-top{grid-column:1 / -1;grid-row:1}
-  .ap-pieza:has(> .swipe, > .ap-bloqueado) > h2{grid-column:1 / -1;grid-row:2}
-  .ap-pieza:has(> .swipe, > .ap-bloqueado) > .ap-meta{grid-column:1 / -1;grid-row:3}
-  .ap-pieza:has(> .swipe, > .ap-bloqueado) > .swipe,
-  .ap-pieza:has(> .swipe, > .ap-bloqueado) > .ap-bloqueado{grid-column:1;grid-row:4}
-  .ap-pieza:has(> .swipe, > .ap-bloqueado) > .ap-copy{grid-column:2;grid-row:4}
-  .ap-pieza:has(> .swipe, > .ap-bloqueado) > .ap-acciones{grid-column:2;grid-row:5}
-  .ap-pieza:has(> .swipe, > .ap-bloqueado) > .ap-aviso{grid-column:2;grid-row:6}
-  .ap-pieza:has(> .swipe, > .ap-bloqueado) > .ap-coment{grid-column:2;grid-row:7}
+.ap-pieza .note{font-size:15px;color:#6a5118;background:#fdf6e0;border-radius:8px;padding:10px 12px;margin:12px 0}
+.ap-pieza .swipe{min-width:0;max-width:34rem;margin:14px auto 18px}
+.ap-pieza .slides{width:100%;max-width:100%;overscroll-behavior-x:contain}
+.ap-pieza .slides > li{min-width:0}
+.ap-pieza .slide-visual{min-height:clamp(210px,65vw,320px);height:auto}
+.ap-pieza .slide-cap{font-size:14px}
+.ap-pieza .swipe-hint{margin:0 0 8px;color:var(--muted);font-size:14px}
+.ap-pieza .swipe-count{flex:1;text-align:center}
+.ap-pieza .ap-coment [type=submit]{min-height:48px}
+.ap-pieza .ap-coment label:not(.ap-sr){display:block;font-weight:600;margin-bottom:6px}
+.ap-cliente select{max-width:100%;margin-left:0}
+.ap-feed-status{margin:0 0 12px}
+@media (max-width:600px){
+  .ap-pieza{padding:16px 12px}
+  .ap-pieza h2{font-size:22px}
+  .ap-acciones{display:grid;grid-template-columns:minmax(0,1fr)}
+  .ap-filtro{font-size:14px;padding-inline:10px}
+  .ap-pieza .slide-visual{padding:20px 16px}
+  .ap-pieza .slide-visual b{font-size:clamp(20px,6vw,26px)}
 }

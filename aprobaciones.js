@@ -21,7 +21,12 @@
     'aprobada': 'Aprobada',
     'con cambios': 'Con cambios'
   };
-  const state = { email: '', acceso: null, piezas: [], comentarios: {}, imagenes: {}, filtro: 'todas', tipo: 'todos', cliente: '' };
+  const tipoInicial = new URLSearchParams(location.search).get('tipo');
+  const state = {
+    email: '', acceso: null, piezas: [], comentarios: {}, imagenes: {}, filtro: 'todas',
+    tipo: ['carrusel', 'reel', 'spark'].includes(tipoInicial) ? tipoInicial : 'todos',
+    cliente: '', borradores: new Map(), aviso: '',
+  };
   // Láminas de los carruseles de diciembre, en el JSON que genera gen.py desde
   // CARRUSELES_DIC (mismo contenido que la página de Carruseles). La clave es
   // la fecha (YYYY-MM-DD); el valor trae estado y láminas (null si bloqueado).
@@ -29,37 +34,39 @@
     try { return JSON.parse(document.getElementById('carruseles-data')?.textContent || '{}'); }
     catch { return {}; }
   })();
-  // Visor de carrusel, mismo marcado que carruseles.html: una lámina por vez
-  // con swipe (scroll nativo), flechas y contador. Las flechas y el contador
-  // los maneja ux.js (delegación en document), así que no hace falta init por
-  // pieza. Sin láminas (bloqueado): la misma nota de estructura que en
-  // Carruseles, sin copy publicable.
-  function visorCarrusel(car) {
-    if (!car.slides) {
-      return el('div', { class: 'note ap-bloqueado' },
-        el('b', {}, 'No publishable copy yet.'),
-        ' This carousel is blocked until Rosanna confirms (1) the correct before/after order and (2) the patient’s written consent. The preview image in the portal shows only the structure, with a red BLOCKED banner — it must never be published as is.');
-    }
+  function visorCarrusel(car, id) {
     const n = car.slides.length;
-    return el('div', { class: 'swipe' },
-      el('ol', { class: 'slides' }, car.slides.map(([k, t, b], i) =>
+    const trackId = 'laminas-' + id;
+    return el('div', { class: 'swipe', role: 'group', 'aria-label': 'Láminas de ' + car.title },
+      el('p', { class: 'swipe-hint' }, 'Deslizá de lado o usá los botones para recorrer las láminas.'),
+      el('ol', { id: trackId, class: 'slides', tabindex: '0', 'aria-label': 'Láminas del carrusel' }, car.slides.map(([k, t, b], i) =>
         el('li', {},
           el('div', { class: 'slide-visual' }, el('b', {}, t), el('span', {}, b)),
           el('p', { class: 'slide-cap' }, `Lámina ${i + 1} de ${n} · `, el('span', { class: 'kick' }, k))))),
       el('div', { class: 'swipe-nav' },
-        el('button', { type: 'button', class: 'swipe-prev', 'aria-label': 'Lámina anterior' }, '‹'),
-        el('span', { class: 'swipe-count' }, `1 / ${n}`),
-        el('button', { type: 'button', class: 'swipe-next', 'aria-label': 'Lámina siguiente' }, '›')));
+        el('button', { type: 'button', class: 'swipe-prev', 'aria-label': 'Lámina anterior', 'aria-controls': trackId }, '‹'),
+        el('span', { class: 'swipe-count', 'aria-live': 'polite' }, `1 / ${n}`),
+        el('button', { type: 'button', class: 'swipe-next', 'aria-label': 'Lámina siguiente', 'aria-controls': trackId }, '›')));
   }
   // Tipo de pieza, por el título ("Carrusel · …", "Reel · …", "Spark Reel · …").
   // Se combina con el filtro de estado: se puede pedir, por ejemplo,
   // Pendientes + Carruseles, sin salir de esta página.
   const tipoDe = p => {
-    const t = (p.titulo || '').trim();
-    if (t.startsWith('Spark Reel')) return 'spark';
-    if (t.startsWith('Carrusel')) return 'carrusel';
-    if (t.startsWith('Reel')) return 'reel';
+    const t = (p.titulo || '').trim().toLowerCase();
+    if (t.startsWith('spark reel')) return 'spark';
+    if (t.startsWith('carrusel')) return 'carrusel';
+    if (t.startsWith('reel')) return 'reel';
     return 'otro';
+  };
+  const isMed = p => /^med aesthetics( miami)?$/i.test((p.cliente || '').trim());
+  const carouselFor = p => {
+    const car = CARRUSELES[p.fecha];
+    const matches = row => row.fecha === p.fecha && tipoDe(row) === 'carrusel' && isMed(row);
+    if (!car || !matches(p)) return null;
+    const candidates = state.piezas.filter(matches);
+    if (candidates.length === 1) return car;
+    const title = (p.titulo || '').replace(/^carrusel\s*[·:–—-]?\s*/i, '').trim();
+    return title.toLowerCase() === car.title.toLowerCase() ? car : null;
   };
 
   // ---------------------------------------------------------------- utilidades
@@ -145,7 +152,11 @@
       for (const r of data || []) if (r.signedUrl) state.imagenes[r.path] = r.signedUrl;
     }
     render();
-    const destino = location.hash.startsWith('#p-') && document.getElementById(location.hash.slice(1));
+    const anchor = location.hash.slice(1);
+    const date = /^p-\d{4}-\d{2}-\d{2}$/.test(anchor) ? anchor.slice(2) : '';
+    const matching = date && state.piezas.filter(p => p.fecha === date && (state.tipo === 'todos' || tipoDe(p) === state.tipo));
+    const destino = anchor.startsWith('p-') && (document.getElementById(anchor)
+      || (matching.length === 1 && document.getElementById(cardId(matching[0]))));
     if (destino) { destino.scrollIntoView({ block: 'start' }); destino.classList.add('ap-destacada'); }
   }
 
@@ -155,7 +166,8 @@
       el('button', { type: 'button', class: 'ap-link', onclick: salir }, 'Salir'));
   }
 
-  function render() {
+  const cardId = p => 'p-' + p.fecha + (state.piezas.some(row => row !== p && row.fecha === p.fecha) ? '-' + p.id.slice(0, 8) : '');
+  function render(focusFilter) {
     const clientes = [...new Set(state.piezas.map(p => p.cliente))].sort();
     const visibles = state.piezas.filter(p => !state.cliente || p.cliente === state.cliente);
     const cuenta = e => visibles.filter(p => p.estado === e).length;
@@ -181,37 +193,65 @@
       el('div', { class: 'ap-filtros', role: 'group', 'aria-label': 'Filtrar por estado' },
         filtros.map(([v, t]) => el('button', {
           type: 'button', class: 'ap-filtro', 'aria-pressed': String(state.filtro === v),
-          onclick: () => { state.filtro = v; render(); }
+          'data-filter': 'estado-' + v,
+          onclick: () => { state.filtro = v; state.aviso = ''; render('estado-' + v); }
         }, t))),
       el('div', { class: 'ap-filtros', role: 'group', 'aria-label': 'Filtrar por tipo de pieza' },
         tipos.map(([v, t]) => el('button', {
           type: 'button', class: 'ap-filtro', 'aria-pressed': String(state.tipo === v),
-          onclick: () => { state.tipo = v; render(); }
+          'data-filter': 'tipo-' + v,
+          onclick: () => { state.tipo = v; state.aviso = ''; render('tipo-' + v); }
         }, t))),
+      el('p', { class: 'ap-feed-status', role: 'status', tabindex: '-1', hidden: !state.aviso }, state.aviso),
       lista.length ? el('div', { class: 'ap-lista' }, lista.map(tarjeta))
         : mensaje(state.piezas.length ? 'No hay piezas con estos filtros.' : 'Todavía no hay piezas cargadas.'));
+    if (focusFilter) [...app.querySelectorAll('[data-filter]')].find(button => button.dataset.filter === focusFilter)?.focus();
   }
 
   function tarjeta(p) {
     const aviso = el('p', { class: 'ap-aviso', role: 'status', 'aria-live': 'polite' });
-    const texto = el('textarea', { rows: 3, id: 'c-' + p.id, placeholder: 'Escribí acá tu comentario o lo que querés cambiar…' });
+    const texto = el('textarea', { rows: 3, id: 'c-' + p.id, placeholder: 'Escribí acá tu comentario o lo que querés cambiar…',
+      oninput: () => state.borradores.set(p.id, texto.value) });
+    texto.value = state.borradores.get(p.id) || '';
     const comentarios = el('ul', { class: 'ap-comentarios' }, (state.comentarios[p.id] || []).map(itemComentario));
 
     async function cambiarEstado(nuevo) {
-      if (nuevo === p.estado) return;
+      if (nuevo === p.estado) {
+        if (nuevo === 'con cambios') texto.focus();
+        return;
+      }
+      const card = aviso.closest('article');
+      const track = card.querySelector('.slides');
+      const activeSlide = Number(card.querySelector('.swipe-count')?.textContent.split(' / ')[0] || 1) - 1;
+      const actions = [...card.querySelectorAll('.ap-acciones button')];
+      actions.forEach(button => { button.disabled = true; });
       aviso.textContent = 'Guardando…';
       const { data, error } = await db.from('piezas').update({ estado: nuevo }).eq('id', p.id).select('estado');
-      if (error || !data || !data.length) { aviso.textContent = 'No se pudo guardar. Probá de nuevo.'; return; }
+      if (error || !data?.length) {
+        actions.forEach(button => { button.disabled = button.dataset.blocked === 'true'; });
+        aviso.textContent = 'No se pudo guardar. Probá de nuevo.';
+        return;
+      }
       p.estado = data[0].estado;
+      const mensajeGuardado = nuevo === 'aprobada' ? 'Pieza aprobada.' : nuevo === 'con cambios' ? 'Cambios solicitados. Agregá el detalle en Comentarios.' : 'La pieza volvió a pendiente.';
+      if (nuevo === 'con cambios' && state.filtro !== 'todas') state.filtro = 'con cambios';
+      const sigueVisible = state.filtro === 'todas' || state.filtro === p.estado;
+      state.aviso = sigueVisible ? '' : mensajeGuardado;
       render();
-      const nueva = document.getElementById('p-' + p.fecha + '-' + p.id.slice(0, 8)) || document.getElementById('p-' + p.fecha);
+      const nueva = document.getElementById(cardId(p));
       if (nueva) {
+        if (track && activeSlide) {
+          const newTrack = nueva.querySelector('.slides');
+          const slide = newTrack?.children[activeSlide];
+          if (slide) newTrack.scrollTo({left: slide.offsetLeft - newTrack.firstElementChild.offsetLeft, behavior: 'instant'});
+        }
         nueva.scrollIntoView({ block: 'nearest' });
         const a = nueva.querySelector('.ap-aviso');
-        a.replaceChildren(nuevo === 'aprobada' ? '✓ Guardado: pieza aprobada.' : nuevo === 'con cambios' ? 'Guardado. Contanos abajo qué cambiar.' : 'Guardado: vuelve a pendiente.',
+        a.replaceChildren(mensajeGuardado,
           ' ', avisarDaniel(p, nuevo === 'aprobada' ? 'aprobé' : nuevo === 'con cambios' ? 'pedí cambios en' : 'dejé pendiente'));
         if (nuevo === 'con cambios') nueva.querySelector('textarea').focus();
-      }
+        else nueva.querySelector('.ap-acciones .ap-btn').focus({preventScroll: true});
+      } else app.querySelector('.ap-feed-status').focus();
     }
 
     async function comentar(ev) {
@@ -220,31 +260,36 @@
       if (!t) { texto.focus(); return; }
       aviso.textContent = 'Guardando comentario…';
       const { data, error } = await db.from('comentarios').insert({ pieza_id: p.id, texto: t }).select('id, pieza_id, autor, texto, creado_en');
-      if (error || !data) { aviso.textContent = 'No se pudo guardar el comentario. Probá de nuevo.'; return; }
+      if (error || !data?.length) { aviso.textContent = 'No se pudo guardar el comentario. Probá de nuevo.'; return; }
       (state.comentarios[p.id] ||= []).push(data[0]);
       comentarios.append(itemComentario(data[0]));
       texto.value = '';
+      state.borradores.delete(p.id);
       aviso.replaceChildren('✓ Comentario guardado.', ' ', avisarDaniel(p, 'dejé un comentario en'));
     }
 
     const img = p.url_imagen && state.imagenes[p.url_imagen];
     // Carrusel de diciembre: el visor swipe reemplaza la imagen del contact
     // sheet. Cualquier otra pieza con imagen sigue mostrando su imagen.
-    const car = CARRUSELES[p.fecha];
-    const visor = car ? visorCarrusel(car) : null;
-    const idFecha = 'p-' + p.fecha;
-    const repetida = state.piezas.filter(x => x.fecha === p.fecha).length > 1;
-    return el('article', { class: 'ap-pieza est-' + p.estado.replace(' ', '-'), id: repetida ? idFecha + '-' + p.id.slice(0, 8) : idFecha },
+    const car = carouselFor(p);
+    const bloqueado = car?.status === 'blocked';
+    const visor = car?.slides?.length ? visorCarrusel(car, p.id) : null;
+    const copy = p.copy || [car?.caption, car?.tags].filter(Boolean).join('\n\n');
+    return el('article', { class: 'ap-pieza est-' + p.estado.replace(' ', '-'), id: cardId(p) },
       el('div', { class: 'ap-top' },
         el('span', { class: 'ap-fecha' }, fechaLarga(p.fecha)),
         el('span', { class: 'ap-estado' }, ESTADOS[p.estado] || p.estado)),
       el('h2', {}, p.titulo),
       el('p', { class: 'ap-meta' }, [p.red, p.sede, state.acceso.rol === 'admin' ? p.cliente : null].filter(Boolean).join(' · ')),
-      visor || (img ? el('a', { href: img, target: '_blank', rel: 'noopener', class: 'ap-img' },
+      visor || (!bloqueado && img ? el('a', { href: img, target: '_blank', rel: 'noopener', class: 'ap-img' },
         el('img', { src: img, alt: 'Imagen de la pieza: ' + p.titulo, loading: 'lazy' })) : null),
-      p.copy ? el('details', { class: 'ap-copy' }, el('summary', {}, 'Ver el texto'), el('div', {}, p.copy)) : null,
+      bloqueado ? el('p', { class: 'note' }, 'Este carrusel requiere confirmar el orden de las fotos y el consentimiento antes de aprobarlo.') : null,
+      !bloqueado && copy ? el('details', { class: 'ap-copy' }, el('summary', {}, 'Ver el texto'), el('div', {}, copy)) : null,
+      car?.need?.length ? el('details', { class: 'ap-copy' }, el('summary', {}, 'Qué necesitamos revisar'),
+        el('div', {}, car.need.join('\n') + (car.plan_b ? '\n' + car.plan_b : ''))) : null,
       el('div', { class: 'ap-acciones' },
-        el('button', { type: 'button', class: 'ap-btn ok', 'aria-pressed': String(p.estado === 'aprobada'), onclick: () => cambiarEstado('aprobada') },
+        el('button', { type: 'button', class: 'ap-btn ok', 'aria-pressed': String(p.estado === 'aprobada'),
+          disabled: bloqueado, 'data-blocked': String(bloqueado), onclick: () => cambiarEstado('aprobada') },
           p.estado === 'aprobada' ? '✓ Aprobada' : '✓ Aprobar'),
         el('button', { type: 'button', class: 'ap-btn cambios', 'aria-pressed': String(p.estado === 'con cambios'), onclick: () => cambiarEstado('con cambios') },
           p.estado === 'con cambios' ? 'Cambios pedidos' : 'Pedir cambios'),
@@ -254,7 +299,7 @@
         el('h3', {}, 'Comentarios'),
         comentarios,
         el('form', { onsubmit: comentar },
-          el('label', { for: 'c-' + p.id, class: 'ap-sr' }, 'Comentario sobre ' + p.titulo),
+          el('label', { for: 'c-' + p.id }, 'Tu comentario'),
           texto,
           el('button', { type: 'submit', class: 'ap-btn primary' }, 'Guardar comentario'))));
   }
@@ -272,6 +317,7 @@
   async function salir() {
     await db.auth.signOut();
     state.email = '';
+    state.borradores.clear();
     if (location.hash) history.replaceState(null, '', location.pathname);
     vistaLogin();
   }

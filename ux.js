@@ -74,9 +74,18 @@
   // Visor de carrusel: flechas y contador. El swipe en sí es scroll nativo
   // con scroll-snap (CSS), así funciona con el dedo y con el mouse, también
   // dentro del modal, que clona la pieza (delegación, sin init por pieza).
-  const slideStep = track => {
-    const first = track.querySelector('li');
-    return first ? first.offsetWidth + 12 : track.clientWidth;
+  const slideOffset = (track, slide) => slide.offsetLeft - track.firstElementChild.offsetLeft;
+  const activeSlide = track => {
+    const slides = [...track.children];
+    return slides.reduce((nearest, slide, index) =>
+      Math.abs(track.scrollLeft - slideOffset(track, slide)) <
+        Math.abs(track.scrollLeft - slideOffset(track, slides[nearest])) ? index : nearest, 0);
+  };
+  const moveSlide = (track, direction) => {
+    const target = track.children[activeSlide(track) + direction];
+    if (!target) return;
+    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+    track.scrollTo({ left: slideOffset(track, target), behavior });
   };
   document.addEventListener('click', e => {
     const btn = e.target.closest('.swipe-prev, .swipe-next');
@@ -84,7 +93,12 @@
     const swipe = btn.closest('.swipe');
     const track = swipe?.querySelector('.slides');
     if (!track) return;
-    track.scrollBy({ left: (btn.classList.contains('swipe-next') ? 1 : -1) * slideStep(track), behavior: 'smooth' });
+    moveSlide(track, btn.classList.contains('swipe-next') ? 1 : -1);
+  });
+  document.addEventListener('keydown', e => {
+    if (!e.target.matches?.('.slides') || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    e.preventDefault();
+    moveSlide(e.target, e.key === 'ArrowRight' ? 1 : -1);
   });
   document.addEventListener('scroll', e => {
     const track = e.target;
@@ -93,8 +107,8 @@
     const count = swipe?.querySelector('.swipe-count');
     if (!count) return;
     const total = track.children.length;
-    const idx = Math.min(total - 1, Math.max(0, Math.round(track.scrollLeft / slideStep(track))));
-    count.textContent = `${idx + 1} / ${total}`;
+    const current = `${activeSlide(track) + 1} / ${total}`;
+    if (count.textContent !== current) count.textContent = current;
   }, true);
   const path = location.pathname.split('/').pop();
   if (path === 'calendario.html' || path === 'guiones.html' || path === 'graficas.html') {
