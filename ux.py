@@ -14,10 +14,12 @@ NAV = [('index.html', 'Resumen'), ('aprobaciones.html', 'Aprobar'), ('calendario
        ('revision.html', 'Para revisar'), ('resultados.html', 'Resultados'),
        ('biblioteca.html', 'Biblioteca')]
 GROUP = {'inicio.html': 'index.html', 'pendientes.html': 'revision.html',
-         'calendario-diciembre.html': 'calendario.html',
-    'carruseles.html': 'calendario.html',
          'anuncios.html': 'resultados.html', 'analitica.html': 'resultados.html',
          'competencia.html': 'resultados.html'}
+# Nota 5-dic-2026: calendario-diciembre.html y carruseles.html YA NO van acá.
+# Son páginas propias del menú y marcan su propio botón activo (Diciembre /
+# Carruseles). Antes estaban mapeadas a calendario.html y por eso Calendario
+# quedaba pintado estando en Diciembre o en Carruseles.
 LIBRARY = [('guiones.html', 'Guiones', '26 ideas de reels para preparar la filmación.'),
            ('graficas.html', 'Piezas gráficas', '15 piezas, con sus necesidades de producción.'),
            ('ofertas.html', 'Ofertas', 'Condiciones y precios, con las confirmaciones pendientes.'),
@@ -234,7 +236,12 @@ def enhance(pages, g):
         if '<h1' not in content:
             content = content.replace('<h2', '<h1', 1).replace('</h2>', '</h1>', 1)
         if filename not in ('index.html', 'inicio.html', 'revision.html', 'resultados.html', 'biblioteca.html', 'aprobaciones.html'):
-            group = GROUP.get(filename, 'calendario.html' if filename == 'calendario.html' else 'biblioteca.html')
+            # La miga de pan agrupa Diciembre y Carruseles bajo Calendario
+            # (su sección), aunque el menú marque cada página activa por sí
+            # misma — eso lo resuelve GROUP en navigation().
+            crumb = {'calendario-diciembre.html': 'calendario.html',
+                     'carruseles.html': 'calendario.html'}
+            group = GROUP.get(filename) or crumb.get(filename) or ('calendario.html' if filename == 'calendario.html' else 'biblioteca.html')
             content = f'<div class="wrap ux-breadcrumb"><a href="{group}">{dict(NAV)[group]}</a><span aria-hidden="true"> / </span><span>{E(next((p[2] for p in g["PAGES"] if p[0] == filename), "Calendario"))}</span></div>' + content
         page = page[:start] + '<main id="contenido">' + content + '</main>' + page[end:]
         page = page.replace('<body>', '<body><a class="skip-link" href="#contenido">Saltar al contenido</a>', 1)
