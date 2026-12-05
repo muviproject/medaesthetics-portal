@@ -22,6 +22,35 @@
     'con cambios': 'Con cambios'
   };
   const state = { email: '', acceso: null, piezas: [], comentarios: {}, imagenes: {}, filtro: 'todas', tipo: 'todos', cliente: '' };
+  // Láminas de los carruseles de diciembre, en el JSON que genera gen.py desde
+  // CARRUSELES_DIC (mismo contenido que la página de Carruseles). La clave es
+  // la fecha (YYYY-MM-DD); el valor trae estado y láminas (null si bloqueado).
+  const CARRUSELES = (() => {
+    try { return JSON.parse(document.getElementById('carruseles-data')?.textContent || '{}'); }
+    catch { return {}; }
+  })();
+  // Visor de carrusel, mismo marcado que carruseles.html: una lámina por vez
+  // con swipe (scroll nativo), flechas y contador. Las flechas y el contador
+  // los maneja ux.js (delegación en document), así que no hace falta init por
+  // pieza. Sin láminas (bloqueado): la misma nota de estructura que en
+  // Carruseles, sin copy publicable.
+  function visorCarrusel(car) {
+    if (!car.slides) {
+      return el('div', { class: 'note ap-bloqueado' },
+        el('b', {}, 'No publishable copy yet.'),
+        ' This carousel is blocked until Rosanna confirms (1) the correct before/after order and (2) the patient’s written consent. The preview image in the portal shows only the structure, with a red BLOCKED banner — it must never be published as is.');
+    }
+    const n = car.slides.length;
+    return el('div', { class: 'swipe' },
+      el('ol', { class: 'slides' }, car.slides.map(([k, t, b], i) =>
+        el('li', {},
+          el('div', { class: 'slide-visual' }, el('b', {}, t), el('span', {}, b)),
+          el('p', { class: 'slide-cap' }, `Lámina ${i + 1} de ${n} · `, el('span', { class: 'kick' }, k))))),
+      el('div', { class: 'swipe-nav' },
+        el('button', { type: 'button', class: 'swipe-prev', 'aria-label': 'Lámina anterior' }, '‹'),
+        el('span', { class: 'swipe-count' }, `1 / ${n}`),
+        el('button', { type: 'button', class: 'swipe-next', 'aria-label': 'Lámina siguiente' }, '›')));
+  }
   // Tipo de pieza, por el título ("Carrusel · …", "Reel · …", "Spark Reel · …").
   // Se combina con el filtro de estado: se puede pedir, por ejemplo,
   // Pendientes + Carruseles, sin salir de esta página.
@@ -199,6 +228,10 @@
     }
 
     const img = p.url_imagen && state.imagenes[p.url_imagen];
+    // Carrusel de diciembre: el visor swipe reemplaza la imagen del contact
+    // sheet. Cualquier otra pieza con imagen sigue mostrando su imagen.
+    const car = CARRUSELES[p.fecha];
+    const visor = car ? visorCarrusel(car) : null;
     const idFecha = 'p-' + p.fecha;
     const repetida = state.piezas.filter(x => x.fecha === p.fecha).length > 1;
     return el('article', { class: 'ap-pieza est-' + p.estado.replace(' ', '-'), id: repetida ? idFecha + '-' + p.id.slice(0, 8) : idFecha },
@@ -207,8 +240,8 @@
         el('span', { class: 'ap-estado' }, ESTADOS[p.estado] || p.estado)),
       el('h2', {}, p.titulo),
       el('p', { class: 'ap-meta' }, [p.red, p.sede, state.acceso.rol === 'admin' ? p.cliente : null].filter(Boolean).join(' · ')),
-      img ? el('a', { href: img, target: '_blank', rel: 'noopener', class: 'ap-img' },
-        el('img', { src: img, alt: 'Imagen de la pieza: ' + p.titulo, loading: 'lazy' })) : null,
+      visor || (img ? el('a', { href: img, target: '_blank', rel: 'noopener', class: 'ap-img' },
+        el('img', { src: img, alt: 'Imagen de la pieza: ' + p.titulo, loading: 'lazy' })) : null),
       p.copy ? el('details', { class: 'ap-copy' }, el('summary', {}, 'Ver el texto'), el('div', {}, p.copy)) : null,
       el('div', { class: 'ap-acciones' },
         el('button', { type: 'button', class: 'ap-btn ok', 'aria-pressed': String(p.estado === 'aprobada'), onclick: () => cambiarEstado('aprobada') },

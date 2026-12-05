@@ -4,6 +4,7 @@ No approval is inferred from opening WhatsApp. No browser-side data is treated
 as a shared record. Run python gen.py to rebuild all public pages.
 """
 import html
+import json
 import re
 from urllib.parse import quote
 
@@ -195,11 +196,18 @@ def compact_cards(content):
     return re.sub(r'<article\b[^>]*>.*?</article>', compact, content, flags=re.S)
 
 
-def approvals():
-    """Página de aprobaciones: el contenido lo arma aprobaciones.js desde Supabase."""
+def approvals(g):
+    """Página de aprobaciones: el contenido lo arma aprobaciones.js desde Supabase.
+    Además lleva las láminas de los 9 carruseles de diciembre (CARRUSELES_DIC en
+    gen.py) en un JSON, para que aprobaciones.js renderice el mismo visor swipe
+    que carruseles.html. Solo fecha + estado + láminas: el copy, el estado de
+    aprobación y los comentarios siguen viniendo de Supabase."""
+    data = {c["date"]: {"status": c["status"], "slides": c["slides"]} for c in g["CARRUSELES_DIC"]}
+    blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return section(lead('Aprobaciones', 'Aprobar piezas',
                         'Mirá cada pieza, aprobala o pedí cambios. Lo que marques queda guardado y Daniel lo ve al momento.') + '''
       <div id="ap-app" class="ap" aria-live="polite"><p class="ap-msg">Cargando…</p></div>
+      <script id="carruseles-data" type="application/json">''' + blob + '''</script>
       <noscript><p>Para aprobar piezas hace falta tener JavaScript activado.</p></noscript>
       <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
       <script src="supabase-config.js"></script>
@@ -217,7 +225,7 @@ def enhance(pages, g):
     pages['anuncios.html'] = head + ads_report(g, ads_old) + tail
     for filename, content in [('index.html', dashboard(g)), ('inicio.html', dashboard(g)),
                               ('revision.html', review()), ('resultados.html', results(g)),
-                              ('biblioteca.html', library()), ('aprobaciones.html', approvals())]:
+                              ('biblioteca.html', library()), ('aprobaciones.html', approvals(g))]:
         pages[filename] = head + content + tail
     labels = dict(NAV, **{'inicio.html': 'Resumen', 'anuncios.html': 'Anuncios', 'aprobaciones.html': 'Aprobar piezas'})
     for filename, page in list(pages.items()):
