@@ -21,7 +21,17 @@
     'aprobada': 'Aprobada',
     'con cambios': 'Con cambios'
   };
-  const state = { email: '', acceso: null, piezas: [], comentarios: {}, imagenes: {}, filtro: 'todas', cliente: '' };
+  const state = { email: '', acceso: null, piezas: [], comentarios: {}, imagenes: {}, filtro: 'todas', tipo: 'todos', cliente: '' };
+  // Tipo de pieza, por el título ("Carrusel · …", "Reel · …", "Spark Reel · …").
+  // Se combina con el filtro de estado: se puede pedir, por ejemplo,
+  // Pendientes + Carruseles, sin salir de esta página.
+  const tipoDe = p => {
+    const t = (p.titulo || '').trim();
+    if (t.startsWith('Spark Reel')) return 'spark';
+    if (t.startsWith('Carrusel')) return 'carrusel';
+    if (t.startsWith('Reel')) return 'reel';
+    return 'otro';
+  };
 
   // ---------------------------------------------------------------- utilidades
   function el(tag, attrs, ...children) {
@@ -122,7 +132,12 @@
     const cuenta = e => visibles.filter(p => p.estado === e).length;
     const filtros = [['todas', `Todas (${visibles.length})`], ['pendiente', `Pendientes (${cuenta('pendiente')})`],
       ['con cambios', `Con cambios (${cuenta('con cambios')})`], ['aprobada', `Aprobadas (${cuenta('aprobada')})`]];
-    const lista = visibles.filter(p => state.filtro === 'todas' || p.estado === state.filtro);
+    const cuentaTipo = t => visibles.filter(p => tipoDe(p) === t).length;
+    const tipos = [['todos', `Todos (${visibles.length})`], ['carrusel', `Carruseles (${cuentaTipo('carrusel')})`],
+      ['reel', `Reels (${cuentaTipo('reel')})`], ['spark', `Spark Reels (${cuentaTipo('spark')})`]];
+    const lista = visibles.filter(p =>
+      (state.filtro === 'todas' || p.estado === state.filtro) &&
+      (state.tipo === 'todos' || tipoDe(p) === state.tipo));
 
     const selector = state.acceso.rol === 'admin' && clientes.length > 1
       ? el('label', { class: 'ap-cliente' }, 'Cliente ',
@@ -139,8 +154,13 @@
           type: 'button', class: 'ap-filtro', 'aria-pressed': String(state.filtro === v),
           onclick: () => { state.filtro = v; render(); }
         }, t))),
+      el('div', { class: 'ap-filtros', role: 'group', 'aria-label': 'Filtrar por tipo de pieza' },
+        tipos.map(([v, t]) => el('button', {
+          type: 'button', class: 'ap-filtro', 'aria-pressed': String(state.tipo === v),
+          onclick: () => { state.tipo = v; render(); }
+        }, t))),
       lista.length ? el('div', { class: 'ap-lista' }, lista.map(tarjeta))
-        : mensaje(state.piezas.length ? 'No hay piezas con este estado.' : 'Todavía no hay piezas cargadas.'));
+        : mensaje(state.piezas.length ? 'No hay piezas con estos filtros.' : 'Todavía no hay piezas cargadas.'));
   }
 
   function tarjeta(p) {
