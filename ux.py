@@ -11,7 +11,6 @@ from urllib.parse import quote
 E = html.escape
 NAV = [('index.html', 'Resumen'), ('aprobaciones.html', 'Aprobar'), ('calendario.html', 'Calendario'),
        ('calendario-diciembre.html', 'Diciembre'),
-    ('carruseles.html', 'Carruseles'),
        ('revision.html', 'Para revisar'), ('resultados.html', 'Resultados'),
        ('biblioteca.html', 'Biblioteca')]
 GROUP = {'inicio.html': 'index.html', 'pendientes.html': 'revision.html',
@@ -81,7 +80,7 @@ def dashboard(g):
       <div class="ux-section-title"><h2>Tu contenido</h2></div>
       <div class="ux-links"><a href="calendario.html"><span>01 · Planificación</span><h3>Calendario</h3><p>Consulta las piezas y lo que falta para producirlas.</p></a>
       <a href="calendario-diciembre.html"><span>01 · Planificación</span><h3>Calendario de diciembre</h3><p>31 piezas, día por día: videos, Spark Reels y carruseles.</p></a>
-      <a href="carruseles.html"><span>01 · Planificación</span><h3>Carruseles de diciembre</h3><p>9 carousels: copy to approve. 3 ready, 4 drafts, 2 blocked.</p></a>
+      <a href="aprobaciones.html?tipo=carrusel"><span>Aprobaciones</span><h3>Carruseles</h3><p>Revisa las láminas, aprueba o pide cambios.</p></a>
       <a href="guiones.html"><span>02 · Producción</span><h3>Guiones de reels</h3><p>Revisa las ideas y el contenido para la filmación.</p></a>
       <a href="graficas.html"><span>03 · Diseño</span><h3>Piezas gráficas</h3><p>Consulta los diseños disponibles y sus detalles.</p></a></div>
       <div class="ux-section-title"><h2>Resultados, a primera vista</h2>{link('resultados.html', 'Ver resultados')}</div>
@@ -96,7 +95,7 @@ def review():
     return section(lead('Decisiones y aprobaciones', 'Para revisar', 'Primero, las confirmaciones que necesita el equipo para avanzar.') + '''
       <p class="ux-callout">Las piezas de diciembre se aprueban y comentan en <a href="aprobaciones.html">Aprobar</a>: queda guardado y Daniel lo ve al momento. Las decisiones de abajo se siguen respondiendo por WhatsApp.</p>
       ''' + decisions() + '''<div class="ux-section-title"><h2>Revisar el contenido</h2></div>
-      <div class="ux-actions">''' + link('calendario.html', 'Piezas del calendario') + link('carruseles.html', 'Carruseles de diciembre') + link('guiones.html', 'Guiones') + link('graficas.html', 'Diseños') + '''</div>
+      <div class="ux-actions">''' + link('calendario.html', 'Piezas del calendario') + link('aprobaciones.html?tipo=carrusel', 'Revisar carruseles') + link('guiones.html', 'Guiones') + link('graficas.html', 'Diseños') + '''</div>
       <details class="ux-disclosure"><summary>Otros pendientes y antecedentes</summary><p>Consulta también accesos a redes, publicaciones anteriores y material de archivo.</p>''' + link('pendientes.html', 'Ver listado completo') + '</details>')
 
 
@@ -198,20 +197,21 @@ def compact_cards(content):
 
 def approvals(g):
     """Página de aprobaciones: el contenido lo arma aprobaciones.js desde Supabase.
-    Además lleva las láminas de los 9 carruseles de diciembre (CARRUSELES_DIC en
-    gen.py) en un JSON, para que aprobaciones.js renderice el mismo visor swipe
-    que carruseles.html. Solo fecha + estado + láminas: el copy, el estado de
-    aprobación y los comentarios siguen viniendo de Supabase."""
-    data = {c["date"]: {"status": c["status"], "slides": c["slides"]} for c in g["CARRUSELES_DIC"]}
+    CARRUSELES_DIC en gen.py aporta las láminas y notas de revisión.
+    Supabase sigue siendo la fuente del estado, los comentarios y el texto
+    de la pieza cuando está disponible."""
+    data = {c["date"]: {key: c.get(key) for key in
+                        ("title", "status", "slides", "desc", "need", "plan_b", "caption", "tags")}
+            for c in g["CARRUSELES_DIC"]}
     blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return section(lead('Aprobaciones', 'Aprobar piezas',
-                        'Mirá cada pieza, aprobala o pedí cambios. Lo que marques queda guardado y Daniel lo ve al momento.') + '''
+                        'Recorré cada pieza, aprobala o pedí cambios. Tus decisiones y comentarios quedan guardados acá.') + '''
       <div id="ap-app" class="ap" aria-live="polite"><p class="ap-msg">Cargando…</p></div>
       <script id="carruseles-data" type="application/json">''' + blob + '''</script>
       <noscript><p>Para aprobar piezas hace falta tener JavaScript activado.</p></noscript>
       <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
       <script src="supabase-config.js"></script>
-      <script src="aprobaciones.js" defer></script>''')
+      <script src="aprobaciones.js?v=movil-20261205" defer></script>''')
 
 
 def enhance(pages, g):
@@ -230,11 +230,12 @@ def enhance(pages, g):
     labels = dict(NAV, **{'inicio.html': 'Resumen', 'anuncios.html': 'Anuncios', 'aprobaciones.html': 'Aprobar piezas'})
     for filename, page in list(pages.items()):
         page = re.sub(r'<nav class="nav">.*?</nav>', navigation(filename), page, count=1, flags=re.S)
-        extra_css = '<link rel="stylesheet" href="aprobaciones.css">\n' if filename == 'aprobaciones.html' else ''
+        extra_css = '<link rel="stylesheet" href="aprobaciones.css?v=movil-20261205">\n' if filename == 'aprobaciones.html' else ''
         page = page.replace('</head>', '<link rel="stylesheet" href="ux.css">\n' + extra_css + '</head>')
         # Imágenes: cargan recién cuando se acercan a la pantalla.
         page = re.sub(r'<img (?![^>]*loading=)', '<img loading="lazy" ', page)
-        page = page.replace('</body>', '<script src="ux.js" defer></script>\n</body>')
+        script = 'ux.js?v=movil-20261205' if filename == 'aprobaciones.html' else 'ux.js'
+        page = page.replace('</body>', f'<script src="{script}" defer></script>\n</body>')
         start = page.index('</nav>') + len('</nav>')
         end = page.index('<footer>')
         content = page[start:end]
@@ -270,4 +271,11 @@ def enhance(pages, g):
             page = page.replace('Ordenado por interacción mediana por post', 'Listado original: combina medianas medidas y promedios estimados. Fórmula de interacción por post')
             page = re.sub(r'<h3 class="sub">Actualización semanal</h3>.*?(?=</div></section>)', '<h3 class="sub">Fecha y próxima revisión</h3><p>Última medición publicada: 10-nov-2026. La próxima revisión debe comparar ventanas y métodos equivalentes; su fecha está pendiente de confirmar.</p>', page, flags=re.S)
         pages[filename] = page
+    # Conserva la URL que ya se compartió y abre el filtro equivalente.
+    pages['carruseles.html'] = '''<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=aprobaciones.html?tipo=carrusel">
+<title>Carruseles · Med Aesthetics Miami</title></head>
+<body><main><a href="aprobaciones.html?tipo=carrusel">Ver y aprobar carruseles</a></main></body></html>
+'''
     return pages
