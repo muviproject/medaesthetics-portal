@@ -656,17 +656,6 @@ def cal_rows(rows=None, portal=False):
 # estructura con banner BLOCKED, nunca como publicables).
 # "slides": lista de (kicker, titular, cuerpo). "need": pedido a Rosanna.
 CARRUSELES_DIC = [
- dict(date="2026-12-02", dia="mié 2 dic", title="Botox, Without the Fear", status="ready",
-  desc="Botox, without the fear: where it goes, what it does, and how long it lasts.",
-  slides=[("MED AESTHETICS MIAMI", "Botox, Without the Fear", "Where it goes, what it does, and how long it lasts. The honest guide, from Rosanna."),
-   ("FOREHEAD", "Forehead Lines", "Softens horizontal lines while keeping your natural expression. You still look like you - just rested."),
-   ("FROWN LINES", 'The "11s" Between Your Brows', "Relaxes the lines that make you look tired or tense, even when you are not."),
-   ("EYES", "Crow's Feet", "Smooths the fine lines at the corners of your eyes for a softer, brighter look."),
-   ("AFTERCARE", "How Long Does It Last?", "Most results last 3-4 months. Skip alcohol and makeup for 24 hours, and tell us about any medication before your visit."),
-   ("YOUR TURN", "Ready When You Are", "Book a consultation and ask us anything. No pressure, no rush. Call for details.")],
-  caption="Botox, without the fear. ✨\n\nWhere it goes, what it does, and how long it lasts - swipe for the honest guide.\n\nBotox $10/unit ✨\n📍 Coral Gables & Aventura\n📞 305-356-7402\nDM us 'BOTOX' and we'll take care of the rest.",
-  tags="#Botox #BotoxMiami #BotoxDay #MedSpaMiami #MedAestheticsMiami #MiamiMedSpa #CoralGables #Aventura #RefreshYourself #NaturalResults #AntiAging #SelfCareMiami",
-  need=["Approval only — no content questions open (Q7). This one is already past its date (today is Dec 4): please approve it first if it can still go out."]),
  dict(date="2026-12-06", dia="dom 6 dic", title="The Gift of Feeling Good", status="draft",
   desc="Holiday gift guide: for her, for him, and the Med Gift Card.",
   slides=[("HOLIDAY GIFT GUIDE", "The Gift of Feeling Good", "A gift guide from Med Aesthetics Miami - for her, for him, and for anyone who deserves a little glow."),
