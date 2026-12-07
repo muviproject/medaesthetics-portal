@@ -211,7 +211,7 @@ def approvals(g):
       <noscript><p>Para aprobar piezas hace falta tener JavaScript activado.</p></noscript>
       <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
       <script src="supabase-config.js"></script>
-      <script src="aprobaciones.js?v=movil-20261205" defer></script>''')
+      <script src="aprobaciones.js?v=visor-4x5-20261206" defer></script>''')
 
 
 def enhance(pages, g):
@@ -230,7 +230,7 @@ def enhance(pages, g):
     labels = dict(NAV, **{'inicio.html': 'Resumen', 'anuncios.html': 'Anuncios', 'aprobaciones.html': 'Aprobar piezas'})
     for filename, page in list(pages.items()):
         page = re.sub(r'<nav class="nav">.*?</nav>', navigation(filename), page, count=1, flags=re.S)
-        extra_css = '<link rel="stylesheet" href="aprobaciones.css?v=movil-20261205">\n' if filename == 'aprobaciones.html' else ''
+        extra_css = '<link rel="stylesheet" href="aprobaciones.css?v=visor-4x5-20261206">\n' if filename == 'aprobaciones.html' else ''
         page = page.replace('</head>', '<link rel="stylesheet" href="ux.css">\n' + extra_css + '</head>')
         # Imágenes: cargan recién cuando se acercan a la pantalla.
         page = re.sub(r'<img (?![^>]*loading=)', '<img loading="lazy" ', page)

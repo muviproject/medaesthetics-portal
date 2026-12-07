@@ -54,10 +54,18 @@
 .ap-coment .ap-btn{width:100%}
 .ap-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .ap-pieza .note{font-size:15px;color:#6a5118;background:#fdf6e0;border-radius:8px;padding:10px 12px;margin:12px 0}
-.ap-pieza .swipe{min-width:0;max-width:34rem;margin:14px auto 18px}
+.ap-pieza :is(.swipe,.ap-fija){min-width:0;max-width:34rem;margin:14px auto 18px}
 .ap-pieza .slides{width:100%;max-width:100%;overscroll-behavior-x:contain}
 .ap-pieza .slides > li{min-width:0}
-.ap-pieza .slide-visual{min-height:clamp(210px,65vw,320px);height:auto}
+.ap-pieza .slide-visual{
+  aspect-ratio:4 / 5;
+  min-height:0;
+  height:auto;
+  overflow-y:auto;
+  justify-content:safe center;
+  text-align:center;
+}
+.ap-fija .slide-visual span{white-space:pre-wrap}
 .ap-pieza .slide-cap{font-size:14px}
 .ap-pieza .swipe-hint{margin:0 0 8px;color:var(--muted);font-size:14px}
 .ap-pieza .swipe-count{flex:1;text-align:center}

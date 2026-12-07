@@ -34,6 +34,11 @@
     try { return JSON.parse(document.getElementById('carruseles-data')?.textContent || '{}'); }
     catch { return {}; }
   })();
+  const prefijoImagenFija = /^imagen fija\s*·\s*/i;
+  function laminaVisual(titulo, cuerpo) {
+    return el('div', { class: 'slide-visual' }, el('b', {}, titulo), el('span', {}, cuerpo));
+  }
+
   function visorCarrusel(car, id) {
     const n = car.slides.length;
     const trackId = 'laminas-' + id;
@@ -41,13 +46,21 @@
       el('p', { class: 'swipe-hint' }, 'Deslizá de lado o usá los botones para recorrer las láminas.'),
       el('ol', { id: trackId, class: 'slides', tabindex: '0', 'aria-label': 'Láminas del carrusel' }, car.slides.map(([k, t, b], i) =>
         el('li', {},
-          el('div', { class: 'slide-visual' }, el('b', {}, t), el('span', {}, b)),
+          laminaVisual(t, b),
           el('p', { class: 'slide-cap' }, `Lámina ${i + 1} de ${n} · `, el('span', { class: 'kick' }, k))))),
       el('div', { class: 'swipe-nav' },
         el('button', { type: 'button', class: 'swipe-prev', 'aria-label': 'Lámina anterior', 'aria-controls': trackId }, '‹'),
         el('span', { class: 'swipe-count', 'aria-live': 'polite' }, `1 / ${n}`),
         el('button', { type: 'button', class: 'swipe-next', 'aria-label': 'Lámina siguiente', 'aria-controls': trackId }, '›')));
   }
+  function vistaImagenFija(p) {
+    const titulo = (p.titulo || '').trim();
+    if (!prefijoImagenFija.test(titulo)) return null;
+    return el('div', { class: 'ap-fija' },
+      el('p', { class: 'swipe-hint' }, 'Simulación del texto'),
+      laminaVisual(titulo.replace(prefijoImagenFija, ''), p.copy || ''));
+  }
+
   // Tipo de pieza, por el título ("Carrusel · …", "Reel · …", "Spark Reel · …").
   // Se combina con el filtro de estado: se puede pedir, por ejemplo,
   // Pendientes + Carruseles, sin salir de esta página.
@@ -269,8 +282,6 @@
     }
 
     const img = p.url_imagen && state.imagenes[p.url_imagen];
-    // Carrusel de diciembre: el visor swipe reemplaza la imagen del contact
-    // sheet. Cualquier otra pieza con imagen sigue mostrando su imagen.
     const car = carouselFor(p);
     const bloqueado = car?.status === 'blocked';
     const visor = car?.slides?.length ? visorCarrusel(car, p.id) : null;
@@ -281,7 +292,7 @@
         el('span', { class: 'ap-estado' }, ESTADOS[p.estado] || p.estado)),
       el('h2', {}, p.titulo),
       el('p', { class: 'ap-meta' }, [p.red, p.sede, state.acceso.rol === 'admin' ? p.cliente : null].filter(Boolean).join(' · ')),
-      visor || (!bloqueado && img ? el('a', { href: img, target: '_blank', rel: 'noopener', class: 'ap-img' },
+      visor || vistaImagenFija(p) || (!bloqueado && img ? el('a', { href: img, target: '_blank', rel: 'noopener', class: 'ap-img' },
         el('img', { src: img, alt: 'Imagen de la pieza: ' + p.titulo, loading: 'lazy' })) : null),
       bloqueado ? el('p', { class: 'note' }, 'Este carrusel requiere confirmar el orden de las fotos y el consentimiento antes de aprobarlo.') : null,
       !bloqueado && copy ? el('details', { class: 'ap-copy' }, el('summary', {}, 'Ver el texto'), el('div', {}, copy)) : null,
