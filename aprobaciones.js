@@ -1,5 +1,7 @@
 /* Portal de aprobaciones: login por email (Supabase Auth), piezas desde la
-   base, cambio de estado y comentarios guardados en Supabase. Qué ve cada
+   base, cambio de estado y comentarios guardados en Supabase. Las piezas que
+   sube el estudio (MuVi Designer) traen sus láminas en EN y ES (columna
+   imagenes) y los comentarios guardan lámina e idioma. Qué ve cada
    persona lo decide la Row Level Security de la base, no este archivo. */
 (() => {
   'use strict';
@@ -25,7 +27,7 @@
   const state = {
     email: '', acceso: null, piezas: [], comentarios: {}, imagenes: {}, filtro: 'todas',
     tipo: ['carrusel', 'reel', 'spark'].includes(tipoInicial) ? tipoInicial : 'todos',
-    cliente: '', borradores: new Map(), aviso: '',
+    cliente: '', borradores: new Map(), aviso: '', idiomas: {},
   };
   // Láminas de los carruseles de diciembre, en el JSON que genera gen.py desde
   // CARRUSELES_DIC (mismo contenido que la página de Carruseles). La clave es
@@ -65,6 +67,8 @@
   // Se combina con el filtro de estado: se puede pedir, por ejemplo,
   // Pendientes + Carruseles, sin salir de esta página.
   const tipoDe = p => {
+    if (p.tipo === 'spark-reel' || p.tipo === 'spark') return 'spark';
+    if (p.tipo === 'carrusel' || p.tipo === 'reel') return p.tipo;
     const t = (p.titulo || '').trim().toLowerCase();
     if (t.startsWith('spark reel')) return 'spark';
     if (t.startsWith('carrusel')) return 'carrusel';
@@ -97,7 +101,54 @@
   const fechaLarga = f => { const t = new Date(f + 'T12:00:00').toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' }); return t.charAt(0).toUpperCase() + t.slice(1); };
   const fechaCorta = f => new Date(f + 'T12:00:00').toLocaleDateString('es', { day: 'numeric', month: 'short' });
   const hora = t => new Date(t).toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  const autorVisible = a => a === state.email ? 'Vos' : a.split('@')[0];
+  const autorVisible = a => a === state.email ? 'Vos' : (a || 'Equipo').split('@')[0];
+  const esErrorColumna = err => err && (err.code === '42703' || /column/i.test(err.message || ''));
+
+  // Láminas reales subidas por el estudio: { en: [rutas], es: [rutas] } ya firmadas.
+  function imagenesDe(p) {
+    const en = Array.isArray(p.imagenes?.en) ? p.imagenes.en.filter(r => state.imagenes[r]) : [];
+    const es = Array.isArray(p.imagenes?.es) ? p.imagenes.es.filter(r => state.imagenes[r]) : [];
+    return { en, es, hay: en.length > 0 || es.length > 0 };
+  }
+  const idiomaDe = (p, imgs) => {
+    const v = state.idiomas[p.id];
+    if (v === 'es' && imgs.es.length) return 'es';
+    if (v === 'en' && imgs.en.length) return 'en';
+    return imgs.en.length ? 'en' : 'es';
+  };
+
+  // Visor de láminas con imágenes reales (mismo deslizador que los carruseles de texto).
+  function visorImagenes(p, imgs) {
+    const lang = idiomaDe(p, imgs);
+    const lista = lang === 'es' ? imgs.es : imgs.en;
+    const n = lista.length;
+    const trackId = 'laminas-' + p.id;
+    const idiomas = imgs.en.length && imgs.es.length
+      ? el('div', { class: 'ap-langs', role: 'group', 'aria-label': 'Idioma de las láminas' },
+          [['en', 'English'], ['es', 'Español']].map(([code, lbl]) => el('button', {
+            type: 'button', class: 'ap-lang-btn', 'aria-pressed': String(lang === code),
+            onclick: () => { state.idiomas[p.id] = code; render(); document.getElementById(cardId(p))?.scrollIntoView({ block: 'nearest' }); }
+          }, lbl)))
+      : null;
+    if (n === 1) {
+      const url = state.imagenes[lista[0]];
+      return el('div', { class: 'ap-visor' }, idiomas,
+        el('a', { href: url, target: '_blank', rel: 'noopener', class: 'ap-img' },
+          el('img', { src: url, alt: 'Imagen de la pieza: ' + p.titulo, loading: 'lazy' })));
+    }
+    return el('div', { class: 'ap-visor' }, idiomas,
+      el('div', { class: 'swipe', role: 'group', 'aria-label': 'Láminas de ' + p.titulo },
+        el('p', { class: 'swipe-hint' }, 'Deslizá de lado o usá los botones para recorrer las láminas.'),
+        el('ol', { id: trackId, class: 'slides', tabindex: '0', 'aria-label': 'Láminas del carrusel' }, lista.map((ruta, i) =>
+          el('li', {},
+            el('a', { href: state.imagenes[ruta], target: '_blank', rel: 'noopener', class: 'ap-img' },
+              el('img', { src: state.imagenes[ruta], alt: `${p.titulo} · lámina ${i + 1} de ${n}`, loading: 'lazy' })),
+            el('p', { class: 'slide-cap' }, `Lámina ${i + 1} de ${n}`)))),
+        el('div', { class: 'swipe-nav' },
+          el('button', { type: 'button', class: 'swipe-prev', 'aria-label': 'Lámina anterior', 'aria-controls': trackId }, '‹'),
+          el('span', { class: 'swipe-count', 'aria-live': 'polite' }, `1 / ${n}`),
+          el('button', { type: 'button', class: 'swipe-next', 'aria-label': 'Lámina siguiente', 'aria-controls': trackId }, '›'))));
+  }
   function show(...nodes) { app.replaceChildren(...nodes.filter(Boolean)); }
   function mensaje(texto, tipo) { return el('p', { class: 'ap-msg' + (tipo ? ' ' + tipo : ''), role: tipo === 'error' ? 'alert' : 'status' }, texto); }
 
@@ -148,10 +199,13 @@
         barraSesion()));
       return;
     }
-    const [piezas, comentarios] = await Promise.all([
-      db.from('piezas').select('id, cliente, sede, red, fecha, estado, url_imagen, titulo, copy').order('fecha'),
-      db.from('comentarios').select('id, pieza_id, autor, texto, creado_en').order('creado_en')
+    let [piezas, comentarios] = await Promise.all([
+      db.from('piezas').select('id, codigo, cliente, sede, red, fecha, tipo, estado, version, url_imagen, imagenes, titulo, copy, copy_es, brief').order('fecha'),
+      db.from('comentarios').select('id, pieza_id, autor, texto, lamina, idioma, creado_en').order('creado_en')
     ]);
+    // Si la base todavía no tiene las columnas nuevas, se carga como antes.
+    if (esErrorColumna(piezas.error)) piezas = await db.from('piezas').select('id, cliente, sede, red, fecha, estado, url_imagen, titulo, copy').order('fecha');
+    if (esErrorColumna(comentarios.error)) comentarios = await db.from('comentarios').select('id, pieza_id, autor, texto, creado_en').order('creado_en');
     if (piezas.error || comentarios.error) {
       show(mensaje('No pudimos cargar las piezas. Revisá tu conexión y recargá la página.', 'error'));
       return;
@@ -159,16 +213,23 @@
     state.piezas = piezas.data;
     state.comentarios = {};
     for (const c of comentarios.data) (state.comentarios[c.pieza_id] ||= []).push(c);
-    const rutas = state.piezas.map(p => p.url_imagen).filter(Boolean);
-    if (rutas.length) {
-      const { data } = await db.storage.from('piezas').createSignedUrls(rutas, 60 * 60);
+    const rutas = new Set();
+    for (const p of state.piezas) {
+      if (p.url_imagen) rutas.add(p.url_imagen);
+      for (const lang of ['en', 'es']) for (const r of (Array.isArray(p.imagenes?.[lang]) ? p.imagenes[lang] : [])) if (r) rutas.add(r);
+    }
+    const todas = [...rutas];
+    for (let i = 0; i < todas.length; i += 80) {
+      const { data } = await db.storage.from('piezas').createSignedUrls(todas.slice(i, i + 80), 60 * 60);
       for (const r of data || []) if (r.signedUrl) state.imagenes[r.path] = r.signedUrl;
     }
     render();
     const anchor = location.hash.slice(1);
     const date = /^p-\d{4}-\d{2}-\d{2}$/.test(anchor) ? anchor.slice(2) : '';
     const matching = date && state.piezas.filter(p => p.fecha === date && (state.tipo === 'todos' || tipoDe(p) === state.tipo));
+    const porCodigo = anchor.startsWith('p-') && state.piezas.find(p => p.codigo && p.codigo === decodeURIComponent(anchor.slice(2)));
     const destino = anchor.startsWith('p-') && (document.getElementById(anchor)
+      || (porCodigo && document.getElementById(cardId(porCodigo)))
       || (matching.length === 1 && document.getElementById(cardId(matching[0]))));
     if (destino) { destino.scrollIntoView({ block: 'start' }); destino.classList.add('ap-destacada'); }
   }
@@ -272,7 +333,14 @@
       const t = texto.value.trim();
       if (!t) { texto.focus(); return; }
       aviso.textContent = 'Guardando comentario…';
-      const { data, error } = await db.from('comentarios').insert({ pieza_id: p.id, texto: t }).select('id, pieza_id, autor, texto, creado_en');
+      const payload = { pieza_id: p.id, texto: t };
+      if (imgs.hay) {
+        const card = aviso.closest('article');
+        payload.lamina = Number(card?.querySelector('.swipe-count')?.textContent.split(' / ')[0] || 1);
+        payload.idioma = idiomaDe(p, imgs);
+      }
+      let { data, error } = await db.from('comentarios').insert(payload).select('id, pieza_id, autor, texto, lamina, idioma, creado_en');
+      if (esErrorColumna(error)) ({ data, error } = await db.from('comentarios').insert({ pieza_id: p.id, texto: t }).select('id, pieza_id, autor, texto, creado_en'));
       if (error || !data?.length) { aviso.textContent = 'No se pudo guardar el comentario. Probá de nuevo.'; return; }
       (state.comentarios[p.id] ||= []).push(data[0]);
       comentarios.append(itemComentario(data[0]));
@@ -282,17 +350,22 @@
     }
 
     const img = p.url_imagen && state.imagenes[p.url_imagen];
-    const car = carouselFor(p);
+    const imgs = imagenesDe(p);
+    const car = imgs.hay ? null : carouselFor(p);
     const bloqueado = car?.status === 'blocked';
     const visor = car?.slides?.length ? visorCarrusel(car, p.id) : null;
-    const copy = p.copy || [car?.caption, car?.tags].filter(Boolean).join('\n\n');
+    const copyBase = imgs.hay && idiomaDe(p, imgs) === 'es' && p.copy_es ? p.copy_es : p.copy;
+    const copy = copyBase || [car?.caption, car?.tags].filter(Boolean).join('\n\n');
+    const preguntas = Array.isArray(p.brief?.preguntas) ? p.brief.preguntas : [];
     return el('article', { class: 'ap-pieza est-' + p.estado.replace(' ', '-'), id: cardId(p) },
       el('div', { class: 'ap-top' },
         el('span', { class: 'ap-fecha' }, fechaLarga(p.fecha)),
         el('span', { class: 'ap-estado' }, ESTADOS[p.estado] || p.estado)),
       el('h2', {}, p.titulo),
-      el('p', { class: 'ap-meta' }, [p.red, p.sede, state.acceso.rol === 'admin' ? p.cliente : null].filter(Boolean).join(' · ')),
-      visor || vistaImagenFija(p) || (!bloqueado && img ? el('a', { href: img, target: '_blank', rel: 'noopener', class: 'ap-img' },
+      el('p', { class: 'ap-meta' }, [p.red, p.sede, p.version ? 'Versión ' + p.version.replace(/^v/, '') : null, state.acceso.rol === 'admin' ? p.cliente : null].filter(Boolean).join(' · ')),
+      preguntas.length ? el('div', { class: 'ap-preguntas', role: 'note' },
+        el('strong', {}, 'Preguntas para vos:'), el('ul', {}, preguntas.map(q => el('li', {}, q)))) : null,
+      (imgs.hay ? visorImagenes(p, imgs) : null) || visor || vistaImagenFija(p) || (!bloqueado && img ? el('a', { href: img, target: '_blank', rel: 'noopener', class: 'ap-img' },
         el('img', { src: img, alt: 'Imagen de la pieza: ' + p.titulo, loading: 'lazy' })) : null),
       bloqueado ? el('p', { class: 'note' }, 'Este carrusel requiere confirmar el orden de las fotos y el consentimiento antes de aprobarlo.') : null,
       !bloqueado && copy ? el('details', { class: 'ap-copy' }, el('summary', {}, 'Ver el texto'), el('div', {}, copy)) : null,
@@ -316,7 +389,8 @@
   }
 
   function itemComentario(c) {
-    return el('li', {}, el('span', { class: 'ap-autor' }, autorVisible(c.autor) + ' · ' + hora(c.creado_en)), el('p', {}, c.texto));
+    const ref = c.lamina ? ` · Lámina ${c.lamina}${c.idioma ? ' · ' + c.idioma.toUpperCase() : ''}` : '';
+    return el('li', {}, el('span', { class: 'ap-autor' }, autorVisible(c.autor) + ' · ' + hora(c.creado_en) + ref), el('p', {}, c.texto));
   }
 
   // Opcional: abre WhatsApp con un aviso. No se envía nada solo.

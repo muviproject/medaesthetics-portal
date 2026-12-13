@@ -81,3 +81,14 @@
   .ap-pieza .slide-visual{padding:20px 16px}
   .ap-pieza .slide-visual b{font-size:clamp(20px,6vw,26px)}
 }
+
+/* Piezas subidas por el estudio: láminas reales en EN/ES */
+.ap-visor{display:grid;gap:10px;margin:0 0 16px}
+.ap-visor .swipe{margin-top:0}
+.ap-langs{display:inline-flex;gap:6px;background:#efe9db;padding:4px;border-radius:999px;justify-self:center}
+.ap-lang-btn{min-height:48px;padding:8px 18px;border-radius:999px;border:0;background:transparent;font-size:16px;font-weight:700;color:var(--brown);cursor:pointer}
+.ap-lang-btn[aria-pressed="true"]{background:var(--brown);color:#fff}
+.ap-pieza .slides .ap-img img{width:100%}
+.ap-preguntas{background:#fdf6e0;border:1.5px solid #e3b533;border-radius:12px;padding:14px 16px;margin:0 0 16px;font-size:17px}
+.ap-preguntas strong{display:block;color:var(--brown);margin-bottom:6px}
+.ap-preguntas ul{margin:0 0 0 20px;padding:0;display:grid;gap:6px}
