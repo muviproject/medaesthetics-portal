@@ -9,7 +9,7 @@
   if (!app) return;
   const cfg = window.MAM_SUPABASE;
   if (!window.supabase || !cfg) {
-    app.textContent = 'No se pudo cargar el portal. Revisá tu conexión y volvé a abrir la página.';
+    app.textContent = 'The portal couldn’t load. Check your connection and open the page again.';
     return;
   }
   const db = window.supabase.createClient(cfg.url, cfg.key, {
@@ -19,9 +19,9 @@
 
   const WHATSAPP = 'https://wa.me/18456996606?text=';
   const ESTADOS = {
-    'pendiente': 'Pendiente',
-    'aprobada': 'Aprobada',
-    'con cambios': 'Con cambios'
+    'pendiente': 'To review',
+    'aprobada': 'Approved',
+    'con cambios': 'Changes requested'
   };
   const tipoInicial = new URLSearchParams(location.search).get('tipo');
   const state = {
@@ -44,22 +44,22 @@
   function visorCarrusel(car, id) {
     const n = car.slides.length;
     const trackId = 'laminas-' + id;
-    return el('div', { class: 'swipe', role: 'group', 'aria-label': 'Láminas de ' + car.title },
-      el('p', { class: 'swipe-hint' }, 'Deslizá de lado o usá los botones para recorrer las láminas.'),
-      el('ol', { id: trackId, class: 'slides', tabindex: '0', 'aria-label': 'Láminas del carrusel' }, car.slides.map(([k, t, b], i) =>
+    return el('div', { class: 'swipe', role: 'group', 'aria-label': 'Slides of ' + car.title },
+      el('p', { class: 'swipe-hint' }, 'Swipe or use the arrows to see every slide.'),
+      el('ol', { id: trackId, class: 'slides', tabindex: '0', 'aria-label': 'Carousel slides' }, car.slides.map(([k, t, b], i) =>
         el('li', {},
           laminaVisual(t, b),
-          el('p', { class: 'slide-cap' }, `Lámina ${i + 1} de ${n} · `, el('span', { class: 'kick' }, k))))),
+          el('p', { class: 'slide-cap' }, `Slide ${i + 1} of ${n} · `, el('span', { class: 'kick' }, k))))),
       el('div', { class: 'swipe-nav' },
-        el('button', { type: 'button', class: 'swipe-prev', 'aria-label': 'Lámina anterior', 'aria-controls': trackId }, '‹'),
+        el('button', { type: 'button', class: 'swipe-prev', 'aria-label': 'Previous slide', 'aria-controls': trackId }, '‹'),
         el('span', { class: 'swipe-count', 'aria-live': 'polite' }, `1 / ${n}`),
-        el('button', { type: 'button', class: 'swipe-next', 'aria-label': 'Lámina siguiente', 'aria-controls': trackId }, '›')));
+        el('button', { type: 'button', class: 'swipe-next', 'aria-label': 'Next slide', 'aria-controls': trackId }, '›')));
   }
   function vistaImagenFija(p) {
     const titulo = (p.titulo || '').trim();
     if (!prefijoImagenFija.test(titulo)) return null;
     return el('div', { class: 'ap-fija' },
-      el('p', { class: 'swipe-hint' }, 'Simulación del texto'),
+      el('p', { class: 'swipe-hint' }, 'Text preview'),
       laminaVisual(titulo.replace(prefijoImagenFija, ''), p.copy || ''));
   }
 
@@ -98,10 +98,10 @@
     for (const c of children.flat()) if (c != null && c !== false) node.append(c);
     return node;
   }
-  const fechaLarga = f => { const t = new Date(f + 'T12:00:00').toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' }); return t.charAt(0).toUpperCase() + t.slice(1); };
+  const fechaLarga = f => { const t = new Date(f + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' }); return t.charAt(0).toUpperCase() + t.slice(1); };
   const fechaCorta = f => new Date(f + 'T12:00:00').toLocaleDateString('es', { day: 'numeric', month: 'short' });
-  const hora = t => new Date(t).toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  const autorVisible = a => a === state.email ? 'Vos' : (a || 'Equipo').split('@')[0];
+  const hora = t => new Date(t).toLocaleString('en-US', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const autorVisible = a => a === state.email ? 'You' : (a || 'Equipo').split('@')[0];
   const esErrorColumna = err => err && (err.code === '42703' || /column/i.test(err.message || ''));
 
   // Láminas reales subidas por el estudio: { en: [rutas], es: [rutas] } ya firmadas.
@@ -124,7 +124,7 @@
     const n = lista.length;
     const trackId = 'laminas-' + p.id;
     const idiomas = imgs.en.length && imgs.es.length
-      ? el('div', { class: 'ap-langs', role: 'group', 'aria-label': 'Idioma de las láminas' },
+      ? el('div', { class: 'ap-langs', role: 'group', 'aria-label': 'Slide language' },
           [['en', 'English'], ['es', 'Español']].map(([code, lbl]) => el('button', {
             type: 'button', class: 'ap-lang-btn', 'aria-pressed': String(lang === code),
             onclick: () => { state.idiomas[p.id] = code; render(); document.getElementById(cardId(p))?.scrollIntoView({ block: 'nearest' }); }
@@ -134,68 +134,68 @@
       const url = state.imagenes[lista[0]];
       return el('div', { class: 'ap-visor' }, idiomas,
         el('a', { href: url, target: '_blank', rel: 'noopener', class: 'ap-img' },
-          el('img', { src: url, alt: 'Imagen de la pieza: ' + p.titulo, loading: 'lazy' })));
+          el('img', { src: url, alt: 'Post image: ' + p.titulo, loading: 'lazy' })));
     }
     return el('div', { class: 'ap-visor' }, idiomas,
-      el('div', { class: 'swipe', role: 'group', 'aria-label': 'Láminas de ' + p.titulo },
-        el('p', { class: 'swipe-hint' }, 'Deslizá de lado o usá los botones para recorrer las láminas.'),
-        el('ol', { id: trackId, class: 'slides', tabindex: '0', 'aria-label': 'Láminas del carrusel' }, lista.map((ruta, i) =>
+      el('div', { class: 'swipe', role: 'group', 'aria-label': 'Slides of ' + p.titulo },
+        el('p', { class: 'swipe-hint' }, 'Swipe or use the arrows to see every slide.'),
+        el('ol', { id: trackId, class: 'slides', tabindex: '0', 'aria-label': 'Carousel slides' }, lista.map((ruta, i) =>
           el('li', {},
             el('a', { href: state.imagenes[ruta], target: '_blank', rel: 'noopener', class: 'ap-img' },
-              el('img', { src: state.imagenes[ruta], alt: `${p.titulo} · lámina ${i + 1} de ${n}`, loading: 'lazy' })),
-            el('p', { class: 'slide-cap' }, `Lámina ${i + 1} de ${n}`)))),
+              el('img', { src: state.imagenes[ruta], alt: `${p.titulo} · slide ${i + 1} of ${n}`, loading: 'lazy' })),
+            el('p', { class: 'slide-cap' }, `Slide ${i + 1} of ${n}`)))),
         el('div', { class: 'swipe-nav' },
-          el('button', { type: 'button', class: 'swipe-prev', 'aria-label': 'Lámina anterior', 'aria-controls': trackId }, '‹'),
+          el('button', { type: 'button', class: 'swipe-prev', 'aria-label': 'Previous slide', 'aria-controls': trackId }, '‹'),
           el('span', { class: 'swipe-count', 'aria-live': 'polite' }, `1 / ${n}`),
-          el('button', { type: 'button', class: 'swipe-next', 'aria-label': 'Lámina siguiente', 'aria-controls': trackId }, '›'))));
+          el('button', { type: 'button', class: 'swipe-next', 'aria-label': 'Next slide', 'aria-controls': trackId }, '›'))));
   }
   function show(...nodes) { app.replaceChildren(...nodes.filter(Boolean)); }
   function mensaje(texto, tipo) { return el('p', { class: 'ap-msg' + (tipo ? ' ' + tipo : ''), role: tipo === 'error' ? 'alert' : 'status' }, texto); }
 
   // ---------------------------------------------------------------- login
   function vistaLogin(aviso) {
-    const input = el('input', { id: 'ap-email', type: 'email', autocomplete: 'email', inputmode: 'email', required: true, placeholder: 'tu@email.com' });
+    const input = el('input', { id: 'ap-email', type: 'email', autocomplete: 'email', inputmode: 'email', required: true, placeholder: 'you@email.com' });
     const estado = el('div', { 'aria-live': 'polite' }, aviso ? mensaje(aviso, 'error') : null);
-    const boton = el('button', { class: 'ap-btn primary', type: 'submit' }, 'Mandarme el enlace para entrar');
+    const boton = el('button', { class: 'ap-btn primary', type: 'submit' }, 'Email me a sign-in link');
     const form = el('form', {
       class: 'ap-card ap-login', onsubmit: async ev => {
         ev.preventDefault();
         const email = input.value.trim().toLowerCase();
         if (!email) return;
         boton.disabled = true;
-        estado.replaceChildren(mensaje('Enviando…'));
+        estado.replaceChildren(mensaje('Sending…'));
         const { error } = await db.auth.signInWithOtp({
           email, options: { emailRedirectTo: location.origin + location.pathname }
         });
         boton.disabled = false;
         if (error) {
           estado.replaceChildren(mensaje(/rate|seconds/i.test(error.message)
-            ? 'Ya te mandamos un enlace hace un ratito. Esperá unos minutos y probá de nuevo.'
-            : 'No pudimos mandar el enlace. Revisá el email y probá de nuevo.', 'error'));
+            ? 'We just sent you a link. Wait a few minutes and try again.'
+            : 'We couldn’t send the link. Check the email address and try again.', 'error'));
           return;
         }
         form.replaceChildren(
-          el('h2', {}, 'Revisá tu email'),
-          el('p', { class: 'ap-big' }, 'Te mandamos un enlace a ', el('b', {}, email), '. Tocalo y entrás directo.'),
-          el('p', { class: 'ap-help' }, 'Si no lo ves en un minuto, mirá en la carpeta de Spam o Promociones.'));
+          el('h2', {}, 'Check your email'),
+          el('p', { class: 'ap-big' }, 'We sent a link to ', el('b', {}, email), '. Tap it to sign in.'),
+          el('p', { class: 'ap-help' }, 'Not there in a minute? Check your Spam or Promotions folder.'));
       }
     },
-      el('h2', {}, 'Entrar al portal'),
-      el('p', { class: 'ap-big' }, 'Escribí tu email. Te mandamos un enlace para entrar, sin contraseña.'),
-      el('label', { for: 'ap-email' }, 'Tu email'), input, boton, estado);
+      el('h2', {}, 'Sign in'),
+      el('p', { class: 'ap-big' }, 'Enter your email and we’ll send you a sign-in link. No password needed.'),
+      el('label', { for: 'ap-email' }, 'Your email'), input, boton, estado);
     show(form);
     input.focus();
   }
 
   // ---------------------------------------------------------------- datos
   async function cargar() {
-    show(mensaje('Cargando las piezas…'));
+    show(mensaje('Loading posts…'));
     const { data: acceso } = await db.from('accesos').select('rol, cliente').maybeSingle();
     state.acceso = acceso;
     if (!acceso) {
       show(el('div', { class: 'ap-card' },
-        el('h2', {}, 'Todavía no tenés acceso'),
-        el('p', { class: 'ap-big' }, 'Entraste como ', el('b', {}, state.email), ', pero ese email todavía no está habilitado. Escribile a Daniel para que lo active.'),
+        el('h2', {}, 'No access yet'),
+        el('p', { class: 'ap-big' }, 'You signed in as ', el('b', {}, state.email), ', but this email isn’t enabled yet. Ask Daniel to turn it on.'),
         barraSesion()));
       return;
     }
@@ -207,7 +207,7 @@
     if (esErrorColumna(piezas.error)) piezas = await db.from('piezas').select('id, cliente, sede, red, fecha, estado, url_imagen, titulo, copy').order('fecha');
     if (esErrorColumna(comentarios.error)) comentarios = await db.from('comentarios').select('id, pieza_id, autor, texto, creado_en').order('creado_en');
     if (piezas.error || comentarios.error) {
-      show(mensaje('No pudimos cargar las piezas. Revisá tu conexión y recargá la página.', 'error'));
+      show(mensaje('We couldn’t load the posts. Check your connection and reload the page.', 'error'));
       return;
     }
     state.piezas = piezas.data;
@@ -236,8 +236,8 @@
 
   // ---------------------------------------------------------------- vista principal
   function barraSesion() {
-    return el('p', { class: 'ap-sesion' }, 'Entraste como ', el('b', {}, state.email), ' · ',
-      el('button', { type: 'button', class: 'ap-link', onclick: salir }, 'Salir'));
+    return el('p', { class: 'ap-sesion' }, 'Signed in as ', el('b', {}, state.email), ' · ',
+      el('button', { type: 'button', class: 'ap-link', onclick: salir }, 'Sign out'));
   }
 
   const cardId = p => 'p-' + p.fecha + (state.piezas.some(row => row !== p && row.fecha === p.fecha) ? '-' + p.id.slice(0, 8) : '');
@@ -245,32 +245,32 @@
     const clientes = [...new Set(state.piezas.map(p => p.cliente))].sort();
     const visibles = state.piezas.filter(p => !state.cliente || p.cliente === state.cliente);
     const cuenta = e => visibles.filter(p => p.estado === e).length;
-    const filtros = [['todas', `Todas (${visibles.length})`], ['pendiente', `Pendientes (${cuenta('pendiente')})`],
-      ['con cambios', `Con cambios (${cuenta('con cambios')})`], ['aprobada', `Aprobadas (${cuenta('aprobada')})`]];
+    const filtros = [['todas', `All posts (${visibles.length})`], ['pendiente', `To review (${cuenta('pendiente')})`],
+      ['con cambios', `Changes requested (${cuenta('con cambios')})`], ['aprobada', `Approved (${cuenta('aprobada')})`]];
     const cuentaTipo = t => visibles.filter(p => tipoDe(p) === t).length;
-    const tipos = [['todos', `Todos (${visibles.length})`], ['carrusel', `Carruseles (${cuentaTipo('carrusel')})`],
+    const tipos = [['todos', `All types`], ['carrusel', `Carousels (${cuentaTipo('carrusel')})`],
       ['reel', `Reels (${cuentaTipo('reel')})`], ['spark', `Spark Reels (${cuentaTipo('spark')})`]];
     const lista = visibles.filter(p =>
       (state.filtro === 'todas' || p.estado === state.filtro) &&
       (state.tipo === 'todos' || tipoDe(p) === state.tipo));
 
     const selector = state.acceso.rol === 'admin' && clientes.length > 1
-      ? el('label', { class: 'ap-cliente' }, 'Cliente ',
+      ? el('label', { class: 'ap-cliente' }, 'Client ',
           el('select', { onchange: ev => { state.cliente = ev.target.value; render(); } },
-            el('option', { value: '' }, 'Todos'),
+            el('option', { value: '' }, 'All'),
             clientes.map(c => el('option', { value: c, selected: c === state.cliente }, c))))
       : null;
 
     show(
       barraSesion(),
       selector,
-      el('div', { class: 'ap-filtros', role: 'group', 'aria-label': 'Filtrar por estado' },
+      el('div', { class: 'ap-filtros', role: 'group', 'aria-label': 'Filter by status' },
         filtros.map(([v, t]) => el('button', {
           type: 'button', class: 'ap-filtro', 'aria-pressed': String(state.filtro === v),
           'data-filter': 'estado-' + v,
           onclick: () => { state.filtro = v; state.aviso = ''; render('estado-' + v); }
         }, t))),
-      el('div', { class: 'ap-filtros', role: 'group', 'aria-label': 'Filtrar por tipo de pieza' },
+      el('div', { class: 'ap-filtros', role: 'group', 'aria-label': 'Filter by type' },
         tipos.map(([v, t]) => el('button', {
           type: 'button', class: 'ap-filtro', 'aria-pressed': String(state.tipo === v),
           'data-filter': 'tipo-' + v,
@@ -278,20 +278,85 @@
         }, t))),
       el('p', { class: 'ap-feed-status', role: 'status', tabindex: '-1', hidden: !state.aviso }, state.aviso),
       lista.length ? el('div', { class: 'ap-lista' }, lista.map(tarjeta))
-        : mensaje(state.piezas.length ? 'No hay piezas con estos filtros.' : 'Todavía no hay piezas cargadas.'));
+        : mensaje(state.piezas.length ? 'No posts match these filters.' : 'No posts yet.'));
     if (focusFilter) [...app.querySelectorAll('[data-filter]')].find(button => button.dataset.filter === focusFilter)?.focus();
   }
 
+  // ---------------------------------------------------------------- datos de la pieza
+  // Todo sale del mismo texto de la pieza (columna copy): no se guarda nada nuevo.
+  const MARCA = /\[(?:CONFIRMAR|CONFIRM|NEEDS REAL PHOTO)\b[^\]]*\]/gi;
+  const SEDES = ['Coral Gables', 'Aventura'];
+  const LLAMADAS = [/book (?:your|a|at|now)\b[^.\n/·]*/i, /call or dm\b[^.\n/·]*/i, /call for details/i, /dm us\b[^.\n/·]*/i, /link in bio/i, /call us\b[^.\n/·]*/i];
+  const unicos = lista => [...new Map(lista.map(x => [x.toLowerCase(), x])).values()];
+
+  function datosDe(p) {
+    const t = p.copy || '';
+    const telefono = (t.match(/\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]\d{4}\b/) || [])[0] || '';
+    const sedes = SEDES.filter(s => t.toLowerCase().includes(s.toLowerCase()));
+    const llamadas = unicos(LLAMADAS.map(r => (t.match(r) || [])[0]).filter(Boolean).map(s => s.trim().replace(/[.,;:!]+$/, '')));
+    const hashtags = unicos(t.match(/#[\p{L}\p{N}_]+/gu) || []);
+    return { telefono, sede: sedes.length ? sedes.join(' · ') : (p.sede || ''), llamadas, hashtags };
+  }
+
+  // Preguntas para Rosanna: las del brief y cada marca [CONFIRM …] del texto, con la lámina donde está.
+  function preguntasDe(p, car) {
+    const out = (Array.isArray(p.brief?.preguntas) ? p.brief.preguntas : []).map(q => ({ donde: '', texto: q }));
+    for (const linea of (p.copy || '').split('\n')) {
+      const marcas = linea.match(MARCA);
+      if (!marcas) continue;
+      const num = (linea.match(/^\s*(\d+)\.\s/) || [])[1];
+      const sinNum = linea.replace(/^\s*\d+\.\s*/, '');
+      const titulo = sinNum.includes(' / ') ? sinNum.split(' / ')[0].replace(MARCA, '').trim() : '';
+      const donde = [num ? 'Slide ' + num : '', titulo].filter(Boolean).join(' · ');
+      for (const m of marcas) {
+        const foto = /^\[needs real photo/i.test(m);
+        let q = m.slice(1, -1).replace(/^(confirmar|confirm|needs real photo)\s*:?\s*/i, '').trim();
+        if (!q) {
+          const despues = linea.slice(linea.indexOf(m) + m.length).split(/\.\s|\n/)[0].trim().replace(/\.$/, '');
+          q = despues && !/^call|^book/i.test(despues) ? despues : sinNum.replace(MARCA, '').split(' / ').pop().trim();
+        }
+        out.push({ donde, texto: (foto ? 'Real photo needed: ' : 'Please confirm: ') + q });
+      }
+    }
+    for (const n of (car?.need || [])) out.push({ donde: '', texto: n });
+    return out;
+  }
+
+  // Texto con las marcas [CONFIRM …] resaltadas.
+  function conMarcas(t) {
+    const partes = [];
+    let i = 0;
+    for (const m of t.matchAll(MARCA)) {
+      partes.push(t.slice(i, m.index), el('mark', { class: 'ap-mark' }, m[0]));
+      i = m.index + m[0].length;
+    }
+    partes.push(t.slice(i));
+    return partes;
+  }
+
+  const SVG = 'http://www.w3.org/2000/svg';
+  function icono(d) {
+    const s = document.createElementNS(SVG, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'ap-ico');
+    const path = document.createElementNS(SVG, 'path');
+    path.setAttribute('d', d);
+    s.append(path);
+    return s;
+  }
+  const ICO_OK = 'M5 12.5l4.5 4.5L19 7.5';
+  const ICO_EDIT = 'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4';
+
   function tarjeta(p) {
     const aviso = el('p', { class: 'ap-aviso', role: 'status', 'aria-live': 'polite' });
-    const texto = el('textarea', { rows: 3, id: 'c-' + p.id, placeholder: 'Escribí acá tu comentario o lo que querés cambiar…',
+    const texto = el('textarea', { rows: 3, id: 'c-' + p.id, placeholder: 'What should we change? Mention the slide if you can.',
       oninput: () => state.borradores.set(p.id, texto.value) });
     texto.value = state.borradores.get(p.id) || '';
-    const comentarios = el('ul', { class: 'ap-comentarios' }, (state.comentarios[p.id] || []).map(itemComentario));
+    const lista = state.comentarios[p.id] || [];
+    const comentarios = el('ul', { class: 'ap-comentarios' }, lista.map(itemComentario));
 
     async function cambiarEstado(nuevo) {
       if (nuevo === p.estado) {
-        if (nuevo === 'con cambios') texto.focus();
+        if (nuevo === 'con cambios') { texto.closest('details').open = true; texto.focus(); }
         return;
       }
       const card = aviso.closest('article');
@@ -299,15 +364,15 @@
       const activeSlide = Number(card.querySelector('.swipe-count')?.textContent.split(' / ')[0] || 1) - 1;
       const actions = [...card.querySelectorAll('.ap-acciones button')];
       actions.forEach(button => { button.disabled = true; });
-      aviso.textContent = 'Guardando…';
+      aviso.textContent = 'Saving…';
       const { data, error } = await db.from('piezas').update({ estado: nuevo }).eq('id', p.id).select('estado');
       if (error || !data?.length) {
         actions.forEach(button => { button.disabled = button.dataset.blocked === 'true'; });
-        aviso.textContent = 'No se pudo guardar. Probá de nuevo.';
+        aviso.textContent = 'Couldn’t save. Please try again.';
         return;
       }
       p.estado = data[0].estado;
-      const mensajeGuardado = nuevo === 'aprobada' ? 'Pieza aprobada.' : nuevo === 'con cambios' ? 'Cambios solicitados. Agregá el detalle en Comentarios.' : 'La pieza volvió a pendiente.';
+      const mensajeGuardado = nuevo === 'aprobada' ? 'Post approved.' : nuevo === 'con cambios' ? 'Changes requested. Add the details in Comments.' : 'Post moved back to To review.';
       if (nuevo === 'con cambios' && state.filtro !== 'todas') state.filtro = 'con cambios';
       const sigueVisible = state.filtro === 'todas' || state.filtro === p.estado;
       state.aviso = sigueVisible ? '' : mensajeGuardado;
@@ -323,7 +388,7 @@
         const a = nueva.querySelector('.ap-aviso');
         a.replaceChildren(mensajeGuardado,
           ' ', avisarDaniel(p, nuevo === 'aprobada' ? 'aprobé' : nuevo === 'con cambios' ? 'pedí cambios en' : 'dejé pendiente'));
-        if (nuevo === 'con cambios') nueva.querySelector('textarea').focus();
+        if (nuevo === 'con cambios') { nueva.querySelector('.ap-coment').open = true; nueva.querySelector('textarea').focus(); }
         else nueva.querySelector('.ap-acciones .ap-btn').focus({preventScroll: true});
       } else app.querySelector('.ap-feed-status').focus();
     }
@@ -332,7 +397,7 @@
       ev.preventDefault();
       const t = texto.value.trim();
       if (!t) { texto.focus(); return; }
-      aviso.textContent = 'Guardando comentario…';
+      aviso.textContent = 'Sending comment…';
       const payload = { pieza_id: p.id, texto: t };
       if (imgs.hay) {
         const card = aviso.closest('article');
@@ -341,12 +406,13 @@
       }
       let { data, error } = await db.from('comentarios').insert(payload).select('id, pieza_id, autor, texto, lamina, idioma, creado_en');
       if (esErrorColumna(error)) ({ data, error } = await db.from('comentarios').insert({ pieza_id: p.id, texto: t }).select('id, pieza_id, autor, texto, creado_en'));
-      if (error || !data?.length) { aviso.textContent = 'No se pudo guardar el comentario. Probá de nuevo.'; return; }
+      if (error || !data?.length) { aviso.textContent = 'Couldn’t send the comment. Please try again.'; return; }
       (state.comentarios[p.id] ||= []).push(data[0]);
       comentarios.append(itemComentario(data[0]));
+      resumen.textContent = `Comments (${state.comentarios[p.id].length})`;
       texto.value = '';
       state.borradores.delete(p.id);
-      aviso.replaceChildren('✓ Comentario guardado.', ' ', avisarDaniel(p, 'dejé un comentario en'));
+      aviso.replaceChildren('Comment sent.', ' ', avisarDaniel(p, 'dejé un comentario en'));
     }
 
     const img = p.url_imagen && state.imagenes[p.url_imagen];
@@ -356,47 +422,68 @@
     const visor = car?.slides?.length ? visorCarrusel(car, p.id) : null;
     const copyBase = imgs.hay && idiomaDe(p, imgs) === 'es' && p.copy_es ? p.copy_es : p.copy;
     const copy = copyBase || [car?.caption, car?.tags].filter(Boolean).join('\n\n');
-    const preguntas = Array.isArray(p.brief?.preguntas) ? p.brief.preguntas : [];
+    const preguntas = preguntasDe(p, car);
+    const d = datosDe({ ...p, copy: [p.copy, car?.caption, car?.tags].filter(Boolean).join('\n') });
+    const media = (imgs.hay ? visorImagenes(p, imgs) : null) || visor || vistaImagenFija(p)
+      || (!bloqueado && img ? el('a', { href: img, target: '_blank', rel: 'noopener', class: 'ap-img' },
+        el('img', { src: img, alt: 'Post image: ' + p.titulo, loading: 'lazy' })) : null);
+    const falta = el('span', { class: 'ap-falta' }, 'Not in the text');
+    const dato = (k, v) => [el('dt', {}, k), el('dd', {}, v || falta.cloneNode(true))];
+    const resumen = el('summary', {}, `Comments (${lista.length})`);
+    const pendiente = p.estado === 'pendiente';
+
     return el('article', { class: 'ap-pieza est-' + p.estado.replace(' ', '-'), id: cardId(p) },
-      el('div', { class: 'ap-top' },
-        el('span', { class: 'ap-fecha' }, fechaLarga(p.fecha)),
-        el('span', { class: 'ap-estado' }, ESTADOS[p.estado] || p.estado)),
-      el('h2', {}, p.titulo),
-      el('p', { class: 'ap-meta' }, [p.red, p.sede, p.version ? 'Versión ' + p.version.replace(/^v/, '') : null, state.acceso.rol === 'admin' ? p.cliente : null].filter(Boolean).join(' · ')),
-      preguntas.length ? el('div', { class: 'ap-preguntas', role: 'note' },
-        el('strong', {}, 'Preguntas para vos:'), el('ul', {}, preguntas.map(q => el('li', {}, q)))) : null,
-      (imgs.hay ? visorImagenes(p, imgs) : null) || visor || vistaImagenFija(p) || (!bloqueado && img ? el('a', { href: img, target: '_blank', rel: 'noopener', class: 'ap-img' },
-        el('img', { src: img, alt: 'Imagen de la pieza: ' + p.titulo, loading: 'lazy' })) : null),
-      bloqueado ? el('p', { class: 'note' }, 'Este carrusel requiere confirmar el orden de las fotos y el consentimiento antes de aprobarlo.') : null,
-      !bloqueado && copy ? el('details', { class: 'ap-copy' }, el('summary', {}, 'Ver el texto'), el('div', {}, copy)) : null,
-      car?.need?.length ? el('details', { class: 'ap-copy' }, el('summary', {}, 'Qué necesitamos revisar'),
-        el('div', {}, car.need.join('\n') + (car.plan_b ? '\n' + car.plan_b : ''))) : null,
-      el('div', { class: 'ap-acciones' },
-        el('button', { type: 'button', class: 'ap-btn ok', 'aria-pressed': String(p.estado === 'aprobada'),
-          disabled: bloqueado, 'data-blocked': String(bloqueado), onclick: () => cambiarEstado('aprobada') },
-          p.estado === 'aprobada' ? '✓ Aprobada' : '✓ Aprobar'),
-        el('button', { type: 'button', class: 'ap-btn cambios', 'aria-pressed': String(p.estado === 'con cambios'), onclick: () => cambiarEstado('con cambios') },
-          p.estado === 'con cambios' ? 'Cambios pedidos' : 'Pedir cambios'),
-        p.estado !== 'pendiente' ? el('button', { type: 'button', class: 'ap-link', onclick: () => cambiarEstado('pendiente') }, 'Volver a pendiente') : null),
-      aviso,
-      el('section', { class: 'ap-coment', 'aria-label': 'Comentarios' },
-        el('h3', {}, 'Comentarios'),
-        comentarios,
-        el('form', { onsubmit: comentar },
-          el('label', { for: 'c-' + p.id }, 'Tu comentario'),
-          texto,
-          el('button', { type: 'submit', class: 'ap-btn primary' }, 'Guardar comentario'))));
+      el('header', { class: 'ap-head' },
+        el('div', { class: 'ap-top' },
+          el('span', { class: 'ap-fecha' }, fechaLarga(p.fecha)),
+          el('span', { class: 'ap-estado' }, ESTADOS[p.estado] || p.estado)),
+        el('h2', {}, p.titulo),
+        el('p', { class: 'ap-meta' }, [p.version ? 'Version ' + p.version.replace(/^v/, '') : null, state.acceso.rol === 'admin' ? p.cliente : null].filter(Boolean).join(' · ') || null)),
+      preguntas.length ? el('section', { class: 'ap-needs', 'aria-label': 'Needs your answer' },
+        el('h3', {}, `Needs your answer (${preguntas.length})`),
+        el('ol', {}, preguntas.map(q => el('li', {}, q.donde ? el('span', { class: 'ap-donde' }, q.donde) : null, el('span', {}, q.texto))))) : null,
+      el('div', { class: 'ap-body' },
+        el('div', { class: 'ap-media' },
+          media,
+          bloqueado ? el('p', { class: 'note' }, 'This carousel needs the photo order and consent confirmed before it can be approved.') : null),
+        el('div', { class: 'ap-side' },
+          el('section', { class: 'ap-details', 'aria-label': 'Post details' },
+            el('h3', {}, 'Post details'),
+            el('dl', {},
+              dato('Location', d.sede),
+              dato('Phone', d.telefono),
+              dato('Call to action', d.llamadas.join(' · ')),
+              p.red ? dato('Channels', p.red) : null,
+              d.hashtags.length ? dato('Hashtags', el('span', { class: 'ap-tags' }, d.hashtags.join(' '))) : null)),
+          !bloqueado && copy ? el('section', { class: 'ap-copy', 'aria-label': 'Caption' },
+            el('h3', {}, 'Caption'),
+            el('div', { class: 'ap-copy-text' }, conMarcas(copy))) : null,
+          el('div', { class: 'ap-acciones', role: 'group', 'aria-label': 'Decision' },
+            el('button', { type: 'button', class: 'ap-btn ok', 'aria-pressed': String(p.estado === 'aprobada'),
+              disabled: bloqueado, 'data-blocked': String(bloqueado), onclick: () => cambiarEstado('aprobada') },
+              icono(ICO_OK), p.estado === 'aprobada' ? 'Approved' : 'Approve'),
+            el('button', { type: 'button', class: 'ap-btn cambios', 'aria-pressed': String(p.estado === 'con cambios'), onclick: () => cambiarEstado('con cambios') },
+              icono(ICO_EDIT), p.estado === 'con cambios' ? 'Changes requested' : 'Request changes'),
+            !pendiente ? el('button', { type: 'button', class: 'ap-link ap-undo', onclick: () => cambiarEstado('pendiente') }, 'Move back to To review') : null),
+          aviso,
+          el('details', { class: 'ap-coment', open: p.estado === 'con cambios' || texto.value ? true : null },
+            resumen,
+            comentarios,
+            el('form', { onsubmit: comentar },
+              el('label', { for: 'c-' + p.id }, 'Your comment'),
+              texto,
+              el('button', { type: 'submit', class: 'ap-btn primary' }, 'Send comment'))))));
   }
 
   function itemComentario(c) {
-    const ref = c.lamina ? ` · Lámina ${c.lamina}${c.idioma ? ' · ' + c.idioma.toUpperCase() : ''}` : '';
+    const ref = c.lamina ? ` · Slide ${c.lamina}${c.idioma ? ' · ' + c.idioma.toUpperCase() : ''}` : '';
     return el('li', {}, el('span', { class: 'ap-autor' }, autorVisible(c.autor) + ' · ' + hora(c.creado_en) + ref), el('p', {}, c.texto));
   }
 
   // Opcional: abre WhatsApp con un aviso. No se envía nada solo.
   function avisarDaniel(p, accion) {
     const msg = `Hola Daniel, ${accion} la pieza del ${fechaCorta(p.fecha)}: ${p.titulo}. Está en el portal.`;
-    return el('a', { href: WHATSAPP + encodeURIComponent(msg), target: '_blank', rel: 'noopener' }, 'Avisarle a Daniel por WhatsApp');
+    return el('a', { href: WHATSAPP + encodeURIComponent(msg), target: '_blank', rel: 'noopener' }, 'Let Daniel know on WhatsApp');
   }
 
   async function salir() {
@@ -415,7 +502,7 @@
     const { data: { session } } = await db.auth.getSession();
     if (!session) {
       if (errorEnlace) history.replaceState(null, '', location.pathname);
-      vistaLogin(errorEnlace ? 'Ese enlace ya venció o ya se usó. Pedí uno nuevo con tu email.' : '');
+      vistaLogin(errorEnlace ? 'That link expired or was already used. Request a new one below.' : '');
       return;
     }
     if (state.email) return;  // ya lo cargó onAuthStateChange

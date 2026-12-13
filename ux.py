@@ -204,14 +204,14 @@ def approvals(g):
                         ("title", "status", "slides", "desc", "need", "plan_b", "caption", "tags")}
             for c in g["CARRUSELES_DIC"]}
     blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-    return section(lead('Aprobaciones', 'Aprobar piezas',
-                        'Recorré cada pieza, aprobala o pedí cambios. Tus decisiones y comentarios quedan guardados acá.') + '''
+    return section(lead('Approvals', 'Content approvals',
+                        'Review each post, then approve it or request changes. Your decisions and comments are saved here.') + '''
       <div id="ap-app" class="ap" aria-live="polite"><p class="ap-msg">Cargando…</p></div>
       <script id="carruseles-data" type="application/json">''' + blob + '''</script>
       <noscript><p>Para aprobar piezas hace falta tener JavaScript activado.</p></noscript>
       <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
       <script src="supabase-config.js"></script>
-      <script src="aprobaciones.js?v=visor-4x5-20261206" defer></script>''')
+      <script src="aprobaciones.js?v=lado-a-lado-20261213" defer></script>''')
 
 
 def enhance(pages, g):
@@ -227,10 +227,10 @@ def enhance(pages, g):
                               ('revision.html', review()), ('resultados.html', results(g)),
                               ('biblioteca.html', library()), ('aprobaciones.html', approvals(g))]:
         pages[filename] = head + content + tail
-    labels = dict(NAV, **{'inicio.html': 'Resumen', 'anuncios.html': 'Anuncios', 'aprobaciones.html': 'Aprobar piezas'})
+    labels = dict(NAV, **{'inicio.html': 'Resumen', 'anuncios.html': 'Anuncios', 'aprobaciones.html': 'Content approvals'})
     for filename, page in list(pages.items()):
         page = re.sub(r'<nav class="nav">.*?</nav>', navigation(filename), page, count=1, flags=re.S)
-        extra_css = '<link rel="stylesheet" href="aprobaciones.css?v=visor-4x5-20261206">\n' if filename == 'aprobaciones.html' else ''
+        extra_css = '<link rel="stylesheet" href="aprobaciones.css?v=lado-a-lado-20261213">\n' if filename == 'aprobaciones.html' else ''
         page = page.replace('</head>', '<link rel="stylesheet" href="ux.css">\n' + extra_css + '</head>')
         # Imágenes: cargan recién cuando se acercan a la pantalla.
         page = re.sub(r'<img (?![^>]*loading=)', '<img loading="lazy" ', page)
