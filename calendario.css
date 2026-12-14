@@ -1,0 +1,43 @@
+/* Calendar (calendario.html) and live block of the Overview (index.html). */
+.mc-mes{display:flex;align-items:center;gap:14px;margin:0 0 6px}
+.mc-mes h2{margin:0;min-width:220px;text-align:center}
+.mc-flecha{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--brown);font-size:26px;line-height:1;cursor:pointer}
+.mc-flecha:hover:not([disabled]){border-color:var(--gold);background:#fdf6e0}
+.mc-flecha[disabled]{opacity:.35;cursor:default}
+.mc-resumen{color:var(--muted);font-size:16px;margin:0 0 18px}
+.mc-semana,.mc-grilla{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.mc-semana span{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#796534;padding:0 8px 4px}
+.mc-dia{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:118px}
+.mc-dia.vacio{background:transparent;border:0}
+.mc-dia.libre{background:#faf7f0}
+.mc-dia.hoy{border:2px solid var(--gold)}
+.mc-num{font-weight:700;color:var(--brown);margin:0 0 6px;font-size:15px}
+.mc-sem{display:none}
+.mc-dia ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mc-item a{display:block;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-left:4px solid #d9b85a;border-radius:6px;padding:6px 8px;line-height:1.3}
+.mc-item a:hover{border-color:var(--gold)}
+.mc-item.est-aprobada a{border-left-color:#3f8a4e}
+.mc-item.est-con-cambios a{border-left-color:#c0652a}
+.mc-tipo{display:block;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#796534}
+.mc-nombre{display:block;font-size:14px;font-weight:600}
+.mc-redes{display:block;font-size:12px;color:var(--muted)}
+.mc-estado{display:block;font-size:12px;color:var(--muted)}
+.mc-login{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;max-width:560px}
+.mc-login p{font-size:18px;margin:0 0 16px}
+/* Phone: a list of the days that have posts, with big text */
+@media (max-width:760px){
+  .mc-semana{display:none}
+  .mc-grilla{grid-template-columns:1fr;gap:10px}
+  .mc-dia.vacio,.mc-dia.libre{display:none}
+  .mc-dia{min-height:0;padding:12px}
+  .mc-sem{display:inline}
+  .mc-num{font-size:17px}
+  .mc-nombre{font-size:18px}
+  .mc-tipo,.mc-redes,.mc-estado{font-size:14px}
+  .mc-mes h2{min-width:0;flex:1}
+}
+/* Overview */
+.rs-titulo{font-family:Georgia,serif;font-weight:400;font-size:21px;color:var(--brown);margin:22px 0 8px}
+.rs-lista{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.rs-lista a{display:block;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;text-decoration:none;color:var(--ink);font-size:17px}
+.rs-lista a:hover{border-color:var(--gold)}

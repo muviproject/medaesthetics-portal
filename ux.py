@@ -9,18 +9,20 @@ import re
 from urllib.parse import quote
 
 E = html.escape
-NAV = [('index.html', 'Resumen'), ('aprobaciones.html', 'Aprobar'), ('calendario.html', 'Calendario'),
-       ('calendario-diciembre.html', 'Diciembre'),
-       ('revision.html', 'Para revisar'), ('resultados.html', 'Resultados'),
-       ('biblioteca.html', 'Biblioteca')]
-GROUP = {'inicio.html': 'index.html', 'pendientes.html': 'revision.html',
+# Menú en inglés (pedido de Daniel, 14-dic-2026). Approvals es la sección principal.
+# "Para revisar" (revision.html) y "Diciembre" salen del menú; las páginas siguen existiendo.
+NAV = [('index.html', 'Overview'), ('aprobaciones.html', 'Approvals'), ('calendario.html', 'Calendar'),
+       ('resultados.html', 'Results'), ('biblioteca.html', 'Library')]
+GROUP = {'inicio.html': 'index.html', 'pendientes.html': 'index.html', 'revision.html': 'index.html',
          'anuncios.html': 'resultados.html', 'analitica.html': 'resultados.html',
          'competencia.html': 'resultados.html'}
 # Nota 5-dic-2026: calendario-diciembre.html y carruseles.html YA NO van acá.
 # Son páginas propias del menú y marcan su propio botón activo (Diciembre /
 # Carruseles). Antes estaban mapeadas a calendario.html y por eso Calendario
 # quedaba pintado estando en Diciembre o en Carruseles.
-LIBRARY = [('guiones.html', 'Guiones', '26 ideas de reels para preparar la filmación.'),
+LIBRARY = [('calendario-diciembre.html', 'Plan original de diciembre', 'El plan día por día que se armó a principios de mes (archivo).'),
+           ('calendario-noviembre.html', 'Calendario de noviembre', 'Las piezas del 10 al 30 de noviembre (archivo).'),
+           ('guiones.html', 'Guiones', '26 ideas de reels para preparar la filmación.'),
            ('graficas.html', 'Piezas gráficas', '15 piezas, con sus necesidades de producción.'),
            ('ofertas.html', 'Ofertas', 'Condiciones y precios, con las confirmaciones pendientes.'),
            ('encuestas.html', 'Encuestas', 'Preguntas para conversar con la comunidad.'),
@@ -67,33 +69,38 @@ def decisions(limit=None):
 
 def dashboard(g):
     d = g['ADS_DATA']
-    return section(lead('Med Aesthetics Miami · Noviembre y diciembre 2026', 'Hola, Rosanna.',
+    return section(lead('Med Aesthetics Miami', 'Hola, Rosanna.',
                         'Las decisiones, el contenido y los resultados de tu marca, en un solo lugar.') + f'''
-      <div class="ux-welcome"><div><span class="ux-eyebrow">El siguiente paso</span>
-      <h2>Dejemos lista la próxima producción.</h2>
-      <p>Precios, fecha de filmación y fotografías: estas confirmaciones ayudan a avanzar con el contenido.</p>
-      {link('revision.html', 'Revisar pendientes', True)}</div>
-      <aside><span class="ux-status">Contenido en revisión</span><p>La publicación de cada pieza requiere tu aprobación.</p>
-      <span class="ux-meta">Plan disponible: 10–30 nov y 1–31 dic 2026</span></aside></div>
-      <div class="ux-section-title"><h2>Necesitamos tu respuesta</h2>{link('revision.html', 'Ver todas')}</div>
-      {decisions(2)}
+      <div class="ux-section-title"><h2>Aprobaciones</h2>{link('aprobaciones.html', 'Abrir Approvals', True)}</div>
+      <div id="resumen-app" class="rs" aria-live="polite"><p class="ux-meta">Cargando…</p></div>
       <div class="ux-section-title"><h2>Tu contenido</h2></div>
-      <div class="ux-links"><a href="calendario.html"><span>01 · Planificación</span><h3>Calendario</h3><p>Consulta las piezas y lo que falta para producirlas.</p></a>
-      <a href="calendario-diciembre.html"><span>01 · Planificación</span><h3>Calendario de diciembre</h3><p>31 piezas, día por día: videos, Spark Reels y carruseles.</p></a>
-      <a href="aprobaciones.html?tipo=carrusel"><span>Aprobaciones</span><h3>Carruseles</h3><p>Revisa las láminas, aprueba o pide cambios.</p></a>
-      <a href="guiones.html"><span>02 · Producción</span><h3>Guiones de reels</h3><p>Revisa las ideas y el contenido para la filmación.</p></a>
-      <a href="graficas.html"><span>03 · Diseño</span><h3>Piezas gráficas</h3><p>Consulta los diseños disponibles y sus detalles.</p></a></div>
+      <div class="ux-links"><a href="aprobaciones.html"><span>Approvals</span><h3>Aprobar piezas</h3><p>Todas las piezas que subimos: revisa las láminas, aprueba o pide cambios.</p></a>
+      <a href="calendario.html"><span>Calendar</span><h3>Calendario</h3><p>Todo el mes de un vistazo: qué se publica cada día y en qué redes.</p></a>
+      <a href="guiones.html"><span>Library</span><h3>Guiones de reels</h3><p>Revisa las ideas y el contenido para la filmación.</p></a></div>
       <div class="ux-section-title"><h2>Resultados, a primera vista</h2>{link('resultados.html', 'Ver resultados')}</div>
       <p class="ux-meta">Meta Ads · {E(d['rango'])} · Lectura: {E(d['actualizado'])}</p>
       <div class="ux-stats"><div><span>Inversión en anuncios</span><strong>{money(d['gasto_total'])}</strong></div>
       <div><span>Contactos registrados en Meta</span><strong>{d['leads_total']}</strong></div>
       <div><span>Citas confirmadas</span><strong>Sin dato</strong></div></div>
-      <p class="ux-meta">Los contactos registrados no equivalen a citas ni ventas confirmadas. Estos valores corresponden al periodo indicado.</p>''')
+      <p class="ux-meta">Los contactos registrados no equivalen a citas ni ventas confirmadas. Estos valores corresponden al periodo indicado.</p>
+      <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+      <script src="supabase-config.js"></script>
+      <script src="resumen.js?v=20261214" defer></script>''')
+
+
+def calendar():
+    """Calendario por mes: se arma en el navegador con las mismas piezas de Approvals (Supabase)."""
+    return section(lead('Calendar', 'Content calendar',
+                        'Every post by month and where it goes. Tap a post to open it in Approvals.') + '''
+      <div id="mc-app" class="mc" aria-live="polite"><p class="ux-meta">Loading…</p></div>
+      <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+      <script src="supabase-config.js"></script>
+      <script src="calendario.js?v=20261214" defer></script>''')
 
 
 def review():
     return section(lead('Decisiones y aprobaciones', 'Para revisar', 'Primero, las confirmaciones que necesita el equipo para avanzar.') + '''
-      <p class="ux-callout">Las piezas de diciembre se aprueban y comentan en <a href="aprobaciones.html">Aprobar</a>: queda guardado y Daniel lo ve al momento. Las decisiones de abajo se siguen respondiendo por WhatsApp.</p>
+      <p class="ux-callout">Las piezas se aprueban y comentan en <a href="aprobaciones.html">Approvals</a>: queda guardado y Daniel lo ve al momento. Las decisiones de abajo se siguen respondiendo por WhatsApp.</p>
       ''' + decisions() + '''<div class="ux-section-title"><h2>Revisar el contenido</h2></div>
       <div class="ux-actions">''' + link('calendario.html', 'Piezas del calendario') + link('aprobaciones.html?tipo=carrusel', 'Revisar carruseles') + link('guiones.html', 'Guiones') + link('graficas.html', 'Diseños') + '''</div>
       <details class="ux-disclosure"><summary>Otros pendientes y antecedentes</summary><p>Consulta también accesos a redes, publicaciones anteriores y material de archivo.</p>''' + link('pendientes.html', 'Ver listado completo') + '</details>')
@@ -220,37 +227,38 @@ def enhance(pages, g):
     nav_end = template.index('</nav>') + len('</nav>')
     footer_start = template.index('<footer>')
     head, tail = template[:nav_end], template[footer_start:]
-    pages['calendario.html'] = pages['index.html']
+    pages['calendario-noviembre.html'] = pages['index.html']
     ads_old = g['anuncios_rows']()
     pages['anuncios.html'] = head + ads_report(g, ads_old) + tail
     for filename, content in [('index.html', dashboard(g)), ('inicio.html', dashboard(g)),
                               ('revision.html', review()), ('resultados.html', results(g)),
-                              ('biblioteca.html', library()), ('aprobaciones.html', approvals(g))]:
+                              ('biblioteca.html', library()), ('aprobaciones.html', approvals(g)),
+                              ('calendario.html', calendar())]:
         pages[filename] = head + content + tail
-    labels = dict(NAV, **{'inicio.html': 'Resumen', 'anuncios.html': 'Anuncios', 'aprobaciones.html': 'Content approvals'})
+    labels = dict(NAV, **{'inicio.html': 'Overview', 'anuncios.html': 'Anuncios', 'aprobaciones.html': 'Approvals',
+                          'calendario-noviembre.html': 'Calendario de noviembre', 'calendario-diciembre.html': 'Plan original de diciembre'})
     for filename, page in list(pages.items()):
         page = re.sub(r'<nav class="nav">.*?</nav>', navigation(filename), page, count=1, flags=re.S)
-        extra_css = '<link rel="stylesheet" href="aprobaciones.css?v=lado-a-lado-20261213">\n' if filename == 'aprobaciones.html' else ''
+        extra_css = ('<link rel="stylesheet" href="aprobaciones.css?v=lado-a-lado-20261213">\n' if filename == 'aprobaciones.html'
+                     else '<link rel="stylesheet" href="calendario.css?v=20261214">\n' if filename in ('calendario.html', 'index.html', 'inicio.html') else '')
         page = page.replace('</head>', '<link rel="stylesheet" href="ux.css">\n' + extra_css + '</head>')
         # Imágenes: cargan recién cuando se acercan a la pantalla.
         page = re.sub(r'<img (?![^>]*loading=)', '<img loading="lazy" ', page)
-        script = 'ux.js?v=movil-20261205' if filename == 'aprobaciones.html' else 'ux.js'
+        script = 'ux.js?v=movil-20261205' if filename == 'aprobaciones.html' else 'ux.js?v=20261214'
         page = page.replace('</body>', f'<script src="{script}" defer></script>\n</body>')
         start = page.index('</nav>') + len('</nav>')
         end = page.index('<footer>')
         content = page[start:end]
-        if filename in ('calendario.html', 'calendario-diciembre.html', 'graficas.html', 'ofertas.html', 'vallure.html'):
+        if filename in ('calendario-noviembre.html', 'calendario-diciembre.html', 'graficas.html', 'ofertas.html', 'vallure.html'):
             content = compact_cards(content)
         # Each route has a meaningful visible main heading.
         if '<h1' not in content:
             content = content.replace('<h2', '<h1', 1).replace('</h2>', '</h1>', 1)
-        if filename not in ('index.html', 'inicio.html', 'revision.html', 'resultados.html', 'biblioteca.html', 'aprobaciones.html'):
+        if filename not in ('index.html', 'inicio.html', 'revision.html', 'resultados.html', 'biblioteca.html', 'aprobaciones.html', 'calendario.html'):
             # La miga de pan agrupa Diciembre y Carruseles bajo Calendario
             # (su sección), aunque el menú marque cada página activa por sí
             # misma — eso lo resuelve GROUP en navigation().
-            crumb = {'calendario-diciembre.html': 'calendario.html',
-                     'carruseles.html': 'calendario.html'}
-            group = GROUP.get(filename) or crumb.get(filename) or ('calendario.html' if filename == 'calendario.html' else 'biblioteca.html')
+            group = GROUP.get(filename) or 'biblioteca.html'
             content = f'<div class="wrap ux-breadcrumb"><a href="{group}">{dict(NAV)[group]}</a><span aria-hidden="true"> / </span><span>{E(next((p[2] for p in g["PAGES"] if p[0] == filename), "Calendario"))}</span></div>' + content
         page = page[:start] + '<main id="contenido">' + content + '</main>' + page[end:]
         page = page.replace('<body>', '<body><a class="skip-link" href="#contenido">Saltar al contenido</a>', 1)

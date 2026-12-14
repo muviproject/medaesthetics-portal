@@ -1627,15 +1627,14 @@ y regenerar; no editar solamente los HTML que reemplaza el siguiente build.
 
 ## Navegación
 
-- Resumen: `index.html` e `inicio.html`.
-- Aprobar: `aprobaciones.html` (piezas, estados y comentarios desde Supabase).
-- Calendario: `calendario.html`, piezas del 10–30 nov 2026.
-- Para revisar: `revision.html`; listado original en `pendientes.html`.
-- Resultados: `resultados.html`, enlaza anuncios, analítica y competencia.
-- Biblioteca: `biblioteca.html`, enlaza guiones, gráficas, ofertas, encuestas y Vallure.
+Menú en inglés (14-dic-2026): Overview · Approvals · Calendar · Results · Library.
 
-Las páginas anteriores siguen accesibles. La antigua portada-calendario está
-ahora en `calendario.html`. `assets/` conserva las imágenes originales.
+- Overview: `index.html` e `inicio.html`. El bloque de aprobaciones se lee en vivo de Supabase (`resumen.js`).
+- Approvals (sección principal): `aprobaciones.html`. Piezas, estados y comentarios desde Supabase.
+- Calendar: `calendario.html`. Vista por mes con nombre, redes y estado, leída de la misma tabla que Approvals (`calendario.js`, `calendario.css`).
+- Results: `resultados.html`. Enlaza anuncios, analítica y competencia.
+- Library: `biblioteca.html`. Enlaza guiones, gráficas, ofertas, encuestas, Vallure y los calendarios viejos (`calendario-noviembre.html`, `calendario-diciembre.html`) como archivo.
+- Fuera del menú, pero la página sigue existiendo: `revision.html` (Para revisar) y `pendientes.html`.
 
 ## Estados y aprobaciones
 

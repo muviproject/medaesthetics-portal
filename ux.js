@@ -57,7 +57,7 @@
     toggle.className = 'nav-toggle';
     toggle.setAttribute('aria-expanded', 'false');
     toggle.setAttribute('aria-label', 'Abrir menú');
-    toggle.innerHTML = '<span aria-hidden="true">☰</span> Menú';
+    toggle.innerHTML = '<span aria-hidden="true">☰</span> Menu';
     navWrap.id = 'nav-menu';
     toggle.setAttribute('aria-controls', 'nav-menu');
     nav.prepend(toggle);
@@ -111,8 +111,8 @@
     if (count.textContent !== current) count.textContent = current;
   }, true);
   const path = location.pathname.split('/').pop();
-  if (path === 'calendario.html' || path === 'guiones.html' || path === 'graficas.html') {
-    const container = path === 'calendario.html' ? main.querySelector('.cal') : path === 'graficas.html' ? main.querySelector('.grid') : main.querySelector('section .wrap');
+  if (path === 'calendario-noviembre.html' || path === 'guiones.html' || path === 'graficas.html') {
+    const container = path === 'calendario-noviembre.html' ? main.querySelector('.cal') : path === 'graficas.html' ? main.querySelector('.grid') : main.querySelector('section .wrap');
     const items = [...container.children].filter(el => el.matches('article, details'));
     const controls = document.createElement('div');
     controls.className = 'ux-filters';
