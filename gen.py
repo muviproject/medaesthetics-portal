@@ -895,9 +895,9 @@ def offer_cards():
 
 
 # ---------------------------------------------------------------- anuncios
-# Métricas reales de Ads Manager, leídas el 16-dic-2026 (rango 16-nov al
-# 15-dic-2026, cuenta 140482630498719). Se guardan también en JSON
-# (../med-aesthetics-materiales/anuncios-metricas-2026-12-16.json) para
+# Métricas reales de Ads Manager, leídas el 17-dic-2026 (rango 17-nov al
+# 16-dic-2026, cuenta 140482630498719). Se guardan también en JSON
+# (../med-aesthetics-materiales/anuncios-metricas-2026-12-17.json) para
 # que la actualización diaria reuse el formato. NO inventar números:
 # si un dato no está, va None (se muestra "—").
 # Fotos: la imagen de cada aviso en la Biblioteca, ya en assets/vallure/
@@ -909,54 +909,54 @@ def offer_cards():
 # Offer. El aviso «$200 Off Injectables» NO tiene Ad NN identificado:
 # no se asigna a ningún aviso. Warm Ad 32 no tiene foto en assets.
 ADS_DATA = {
- "actualizado": "16-dic-2026",
- "rango": "16-nov al 15-dic-2026",
+ "actualizado": "17-dic-2026",
+ "rango": "17-nov al 16-dic-2026",
  "cuenta_id": "140482630498719",
  "campanas_total": 49, "entregando": 1, "encendidas": 10, "apagadas": 39,
- "gasto_total": 989.15, "leads_total": 15,
+ "gasto_total": 983.28, "leads_total": 14,
  "campanas": [
   dict(nombre="Vallure - Prospecting + Retargeting - Website | CBO",
-       estado="ENCENDIDA", presupuesto_dia=33, gasto=989.15,
-       impresiones=9410, alcance=1746, frecuencia=5.39, clics=461,
-       cpm=105.12, leads=15, costo_lead=65.94,
+       estado="ENCENDIDA", presupuesto_dia=33, gasto=983.28,
+       impresiones=9282, alcance=1693, frecuencia=5.48, clics=450,
+       cpm=105.93, leads=14, costo_lead=70.23,
        conjuntos=[
           dict(nombre="Cold Men 25+", gasto=0, impresiones=0, leads=0),
-          dict(nombre="Warm+Retargeting", gasto=965.88, impresiones=9160, leads=14),
-          dict(nombre="Cold Website", gasto=23.27, impresiones=250, leads=1)],
+          dict(nombre="Warm+Retargeting", gasto=970.32, impresiones=9159, leads=14),
+          dict(nombre="Cold Website", gasto=12.96, impresiones=123, leads=0)],
        avisos=[
           dict(ad="Ad 23", t="Lift. Tighten. Rebuild.", d="Morpheus8 $200 off la serie, solo Aventura (foto: rostro de mujer, mano con guante).", img="vallure-ad-05.jpg", v="VA BIEN", vc="good",
-               seen=8313, reach=1562, clicks=407, ctr="4,90%", cpc=2.17, spend=884.91, leads=13,
+               seen=8346, reach=1552, clicks=404, ctr="4,84%", cpc=2.21, spend=892.38, leads=13,
                rec="Dejarlo corriendo y darle más presupuesto: es uno de los dos avisos de la CBO que traen clientes potenciales (5 en este periodo, 13 resultados: 8 de los resultados no son clientes potenciales). Hacer 2–3 variantes con la misma idea (otra foto, otro texto) para que no se canse."),
-          dict(ad="Ad 39", t="20% Off Your First Glow Duo", d="HydraFacial + Aerolase (foto: perfil de mujer, piel luminosa).", img="vallure-ad-01.jpg", v="REGULAR", vc="mid",
-               pausado="18-nov", seen=247, reach=159, clicks=9, ctr="3,64%", cpc=2.58, spend=23.19, leads=1,
-               rec="El clic bajó a $2,58 (era $2,92 ayer) y el CTR subió a 3,64% (era 3,28%), pero nadie dejó sus datos: el resultado que registra no es un cliente potencial (es una llamada). El problema probablemente no es la imagen sino la página a la que llegan: revisar la página de ofertas. Merece una prueba con más presupuesto."),
+          dict(ad="Ad 39", t="20% Off Your First Glow Duo", d="HydraFacial + Aerolase (foto: perfil de mujer, piel luminosa).", img="vallure-ad-01.jpg", v="VA MAL", vc="bad",
+               pausado="18-nov", seen=123, reach=93, clicks=3, ctr="2,44%", cpc=4.32, spend=12.96, leads=0,
+               rec="CAMBIO DE VEREDICTO (17-dic): pasó de 🟡 a 🔴 — ahora tiene el clic más caro de todos ($4,32, CTR 2,44%) y perdió su único resultado (era una llamada, no un cliente potencial): $12,96, 3 clics, 0 clientes potenciales (sigue pausado desde el 18-nov; sus números bajaron porque el 16-nov salió de la ventana). Antes de volver a encenderlo hay que revisar la página de ofertas: la gente hacía clic y no dejaba sus datos."),
           dict(ad="Ad 38", t="$10 Per Unit, Every Visit", d="Neuromoduladores (foto: mujer con ojos cerrados, guantes negros).", img="vallure-ad-08.jpg", v="REGULAR", vc="mid",
-               pausado="18-nov", seen=40, reach=31, clicks=2, ctr="5,00%", cpc=1.51, spend=3.01, leads=0,
-               rec="Clics a buen precio ($1,51) y CTR 5,00%, pero 0 clientes potenciales. Su gasto bajó a $3,01 (sigue pausado desde el 18-nov: es la ventana la que se movió). Revisar a dónde llega el clic y qué pide la página; si en una semana no trae nada, cambiar la imagen."),
+               pausado="18-nov", seen=10, reach=9, clicks=1, ctr="10,00%", cpc=0.34, spend=0.34, leads=0,
+               rec="Clic baratísimo ($0,34) y CTR 10,00%, pero 0 clientes potenciales y muestra mínima (10 veces visto). Su gasto bajó a $0,34 (sigue pausado desde el 18-nov: es la ventana la que se movió). Revisar a dónde llega el clic y qué pide la página; si se vuelve a encender y en una semana no trae nada, cambiar la imagen."),
           dict(ad="Ad 33", t="Collagen Remodeling at Depth", d="Morpheus8, Top 10% InMode (foto: mujer recibiendo Morpheus8 en la frente).", img="vallure-ad-04.jpg", v="VA MAL", vc="bad",
-               pausado="18-nov", seen=12, reach=11, clicks=0, ctr=None, cpc=None, spend=0.75, leads=0,
-               rec="Muestra $0,75 sin un solo clic y 0 clientes potenciales (sigue pausado desde el 18-nov). No es que el aviso empeorara de un día para otro; es la ventana la que se movió. Si se vuelve a encender, vigilar si trae clics."),
-          dict(ad="Ad 21", t="Your Exclusive Offer Is Here", d="Láser 30% off (foto: mujer, láser en la mejilla).", img="vallure-ad-10.jpg", v="VA MAL", vc="bad",
-               pausado="18-nov", seen=3, reach=2, clicks=0, ctr=None, cpc=None, spend=0.08, leads=0,
-               rec="Ahora muestra $0,08 sin un solo clic y 0 clientes potenciales (sigue pausado desde el 18-nov). No es que el aviso empeorara de un día para otro; es la ventana la que se movió. Si se vuelve a encender, vigilar si trae clics."),
+               pausado="18-nov", seen=9, reach=8, clicks=0, ctr=None, cpc=None, spend=0.49, leads=0,
+               rec="Muestra $0,49 sin un solo clic y 0 clientes potenciales (sigue pausado desde el 18-nov). No es que el aviso empeorara de un día para otro; es la ventana la que se movió. Si se vuelve a encender, vigilar si trae clics."),
+          dict(ad="Ad 21", t="Your Exclusive Offer Is Here", d="Láser 30% off (foto: mujer, láser en la mejilla).", img="vallure-ad-10.jpg", v="SIN DATOS", vc="none",
+               pausado="18-nov", seen=0, reach=0, clicks=0, ctr=None, cpc=None, spend=0, leads=0, sin_datos=True,
+               rec="CAMBIO DE VEREDICTO (17-dic): pasó de 🔴 a SIN DATOS — su gasto residual salió de la ventana y en este periodo no se mostró ni una vez (sigue pausado desde el 18-nov). No es que el aviso empeorara de un día para otro; es la ventana la que se movió."),
           dict(ad="Ad 41", t="Ad 41 (creatividad sin identificar)", d="En Ads Manager no quedó registrada qué imagen lleva este aviso.", img=None, v="VA MAL", vc="bad",
-               pausado="18-nov", seen=4, reach=4, clicks=0, ctr=None, cpc=None, spend=0.38, leads=0,
-               rec="Muestra $0,38, se mostró 4 veces, sin un solo clic y 0 clientes potenciales (sigue pausado desde el 18-nov). No es que el aviso empeorara de un día para otro; es la ventana la que se movió."),
+               pausado="18-nov", seen=3, reach=3, clicks=0, ctr=None, cpc=None, spend=0.28, leads=0,
+               rec="Muestra $0,28, se mostró 3 veces, sin un solo clic y 0 clientes potenciales (sigue pausado desde el 18-nov). No es que el aviso empeorara de un día para otro; es la ventana la que se movió."),
           dict(ad="Black Friday 2026 – Carousel", t="Black Friday — carrusel de ofertas", d="Carrusel Black Friday: Morpheus8, láser y QuantumRF (las 4 tarjetas aprobadas).", img=None, v="VA BIEN", vc="good",
-               pausado="4-dic", seen=369, reach=204, clicks=20, ctr="5,42%", cpc=1.65, spend=32.92, leads=1,
-               rec="¡Trajo su primer cliente potencial! Empezó el 17-nov (el que publicó Daniel) y ya gastó $32,92 con 20 clics a $1,65 (CTR 5,42%): 1 resultado y 2 clientes potenciales (la columna de clientes potenciales marca uno más que los resultados). Es el segundo aviso que convierte, junto al Ad 23. Daniel lo pausó el 4-dic a las 6:30 a. m., junto con los otros dos avisos Black Friday (Gold Friday terminó el 30-nov): ya no gasta más, pero sus 2 clientes potenciales quedan en el periodo."),
+               pausado="4-dic", seen=369, reach=204, clicks=17, ctr="4,61%", cpc=1.94, spend=32.92, leads=1,
+               rec="¡Trajo su primer cliente potencial! Empezó el 17-nov (el que publicó Daniel) y ya gastó $32,92 con 17 clics a $1,94 (CTR 4,61%): 1 resultado y 2 clientes potenciales (la columna de clientes potenciales marca uno más que los resultados). Es el segundo aviso que convierte, junto al Ad 23. Daniel lo pausó el 4-dic a las 6:30 a. m., junto con los otros dos avisos Black Friday (Gold Friday terminó el 30-nov): ya no gasta más, pero sus 2 clientes potenciales quedan en el periodo."),
           dict(ad="Morpheus8 Black Friday — 3 Sessions $1,500", t="Morpheus8 Black Friday: 3 sesiones por $1,500", d="Morpheus8 Black Friday: 3 sesiones por $1,500.", img=None, v="REGULAR", vc="mid",
-               pausado="4-dic", seen=208, reach=109, clicks=13, ctr="6,25%", cpc=1.40, spend=18.18, leads=0,
-               rec="Lleva $18,18 con 13 clics a $1,40 (CTR 6,25%) y 0 clientes potenciales. Muestra chica (208 veces visto): todavía no se puede sacar una conclusión. Daniel lo pausó el 4-dic a las 6:29 a. m. (Gold Friday terminó el 30-nov): ya no gasta más."),
+               pausado="4-dic", seen=208, reach=109, clicks=17, ctr="8,17%", cpc=1.07, spend=18.18, leads=0,
+               rec="Lleva $18,18 con 17 clics a $1,07 (CTR 8,17%) y 0 clientes potenciales. Muestra chica (208 veces visto): todavía no se puede sacar una conclusión. Daniel lo pausó el 4-dic a las 6:29 a. m. (Gold Friday terminó el 30-nov): ya no gasta más."),
           dict(ad="QuantumRF Black Friday — Save up to $1,000", t="QuantumRF Black Friday: ahorra hasta $1,000", d="QuantumRF Black Friday: ahorra hasta $1,000.", img=None, v="REGULAR", vc="mid",
-               pausado="4-dic", seen=214, reach=125, clicks=10, ctr="4,67%", cpc=2.57, spend=25.73, leads=0,
-               rec="Lleva $25,73 con 10 clics a $2,57 (CTR 4,67%) y 0 clientes potenciales. Muestra mínima (214 veces visto): no se puede sacar una conclusión. Daniel lo pausó el 4-dic a las 6:30 a. m. (Gold Friday terminó el 30-nov): ya no gasta más."),
+               pausado="4-dic", seen=214, reach=125, clicks=8, ctr="3,74%", cpc=3.22, spend=25.73, leads=0,
+               rec="Lleva $25,73 con 8 clics a $3,22 (CTR 3,74%) y 0 clientes potenciales. Muestra mínima (214 veces visto): no se puede sacar una conclusión. Daniel lo pausó el 4-dic a las 6:30 a. m. (Gold Friday terminó el 30-nov): ya no gasta más."),
           dict(ad="Ad 40", t="Retire the Razor", d="Láser para hombres (foto: torso de hombre con afeitadora).", img="vallure-ad-02.jpg", v="SIN DATOS", vc="none",
                pausado="12-nov", seen=0, reach=0, clicks=0, ctr=None, cpc=None, spend=0, leads=0, sin_datos=True,
                rec="En este periodo no se mostró ni una vez y sigue con 0 clientes potenciales. Ya está pausado desde el 12-nov."),
           dict(ad="Ad 20", t="Your Private Consultation Awaits", d="Rejuvenecimiento vaginal 30% off (foto: torso inferior de mujer, ropa interior blanca).", img="vallure-ad-07.jpg", v="SIN DATOS", vc="none",
                pausado="12-nov", seen=0, reach=0, clicks=0, ctr=None, cpc=None, spend=0, leads=0, sin_datos=True,
-               rec="Su gasto quedó en $0,00: los $0,09 que mostraba eran del 9-nov, día que ya salió de la ventana; en este periodo no se mostró ni una vez y sigue con 0 clientes potenciales. Ya está pausado desde el 12-nov."),
+               rec="En este periodo no se mostró ni una vez y sigue con 0 clientes potenciales. Ya está pausado desde el 12-nov."),
           dict(ad="Ad 30", t="Help Your Skin Keep Up", d="QuantumRF 15% off (foto: abdomen de mujer, «the snapback»).", img="vallure-ad-09.jpg", v="SIN DATOS", vc="none",
                pausado="12-nov", seen=0, reach=0, clicks=0, ctr=None, cpc=None, spend=0, leads=0, sin_datos=True,
                rec="En este periodo no se mostró ni una vez y sigue con 0 clientes potenciales. Ya está pausado desde el 12-nov. Ojo: esta misma creatividad trajo 1 cliente potencial en Prospecting el 15-oct ($90,09), pero ese día quedó fuera de la ventana de 30 días — en la CBO el problema es el público, no solo la imagen."),
@@ -1088,10 +1088,10 @@ def anuncios_rows():
     cbo, warm, prosp = d["campanas"]
     out = []
     out.append(
-        '<div class="sumbox"><div class="big">Solo 1 de 49 campañas está entregando anuncios. En 30 días se gastaron $989,15 y llegaron 7 clientes potenciales (15 resultados en total).</div>'
-        '<p style="margin-top:10px">Actualizado: <b>16-dic-2026</b> · Datos del <b>16-nov al 15-dic-2026</b> · Cuenta publicitaria Med Aesthetics Miami (140482630498719).</p>'
+        '<div class="sumbox"><div class="big">Solo 1 de 49 campañas está entregando anuncios. En 30 días se gastaron $983,28 y llegaron 7 clientes potenciales (14 resultados en total).</div>'
+        '<p style="margin-top:10px">Actualizado: <b>17-dic-2026</b> · Datos del <b>17-nov al 16-dic-2026</b> · Cuenta publicitaria Med Aesthetics Miami (140482630498719).</p>'
         '<p>De las 49 campañas, <b>solo la CBO está entregando anuncios</b> (varias viejas conservan el interruptor encendido pero con fecha final pasada y $0, así que no entregan). '
-        'CBO: $989,15 y 7 clientes potenciales (15 resultados) · Warm (apagada): $0 en esta ventana (su actividad era del 19-oct, fuera de los 30 días) · Prospecting (apagada): $0 en esta ventana (su actividad era del 19-oct, fuera de los 30 días).</p></div>')
+        'CBO: $983,28 y 7 clientes potenciales (14 resultados) · Warm (apagada): $0 en esta ventana (su actividad era del 19-oct, fuera de los 30 días) · Prospecting (apagada): $0 en esta ventana (su actividad era del 19-oct, fuera de los 30 días).</p></div>')
     out.append(
         '<div class="rule"><b>12-nov-2026:</b> presupuesto de la CBO bajado de $45 a $33 por día (tope ~$1.000/mes, por decisión de Rosanna) y los 8 avisos 🔴 VA MAL pausados. '
         'Quedan prendidos el Ad 23 (el único que trae clientes potenciales) y los 🟡 REGULAR.</div>'
@@ -1128,16 +1128,17 @@ def anuncios_rows():
     '<div class="rule"><b>13-dic-2026:</b> la ventana se movió un día (salió el 12-nov): la CBO BAJÓ de $1.025,56 a $982,97 (-$42,59); el Ad 23 BAJÓ de $866,59 a $849,22 (-$17,37, 395 clics, 12 resultados, 5 clientes potenciales: sigue 🟢). Los resultados se mantienen en 14 y los clientes potenciales en 7 (5 del Ad 23 y 2 del carrusel Black Friday, verificados hoy con la columna «Clientes potenciales»). CAMBIOS DE VEREDICTO (todos por la ventana, no por rendimiento — los avisos siguen pausados): el Ad 33 pasó de 🟡 a 🔴 (sus 4 clics eran del 12-nov; ahora $3,99 sin un solo clic); el Ad 40, el Ad 30 y el Ad 34 Video pasaron de 🔴 a SIN DATOS (su gasto residual era del 12-nov y salió de la ventana; ahora $0 sin mostrarse). Sin otros cambios de veredicto. Los tres avisos Black Friday siguen pausados desde el 4-dic: carrusel $32,92, Morpheus8 $18,18 (13 clics a $1,40, CTR 6,25%) y QuantumRF $25,73 (10 clics a $2,57, CTR 4,67%), los dos últimos 0 clientes potenciales (🟡, muestra chica). El Ad 39 bajó de $52,14 a $45,95 y ahora tiene el clic a $2,55 con CTR 3,42% (sigue 🟡; su único resultado es una llamada, no un cliente potencial). El Ad 38 quedó en $4,00 (clic a $2,00, CTR 4,00%, sigue 🟡). El Ad 41 quedó en $1,22 (1 clic a $1,22, CTR 5,88%, sigue 🟡). El Ad 21 bajó de $2,10 a $1,76 sin un solo clic (sigue 🔴). Total de campañas: 49 (igual que ayer). Warm y Prospecting siguen en $0 con todos sus avisos SIN DATOS. Encendidas: 10 (igual que ayer). Sin reactivación: no existe ninguna campaña «Morpheus8 - 12 Nov Offer» y «Instagram Post: Morpheus8 (Get Offer)» sigue apagada en $0. En Ads Manager se ven 5 cambios sin publicar («Revisar y publicar (5)»); no se tocó nada. Hoy 13-dic la CBO lleva $17,09 gastados a las 8:22 a. m. (Ad 23: $17,09, 6 clics, 0 resultados); los avisos Black Friday llevan $0 hoy. No se tocó nada.</div>'
     '<div class="rule"><b>14-dic-2026:</b> la ventana se movió un día (salió el 13-nov): la CBO SUBIÓ de $982,97 a $993,77 (+$10,80); el Ad 23 SUBIÓ de $849,22 a $873,57 (+$24,35, 407 clics, 13 resultados, 5 clientes potenciales: sigue 🟢). Los resultados subieron de 14 a 15 (el nuevo es del Ad 23 y no es un cliente potencial); los clientes potenciales se mantienen en 7 (5 del Ad 23 y 2 del carrusel Black Friday, verificados con la columna «Clientes potenciales»). CAMBIO DE VEREDICTO: el Ad 41 pasó de 🟡 a 🔴 (su único clic salió de la ventana; ahora $0,61 sin un solo clic, sigue pausado desde el 18-nov). Sin otros cambios de veredicto. Los tres avisos Black Friday siguen pausados desde el 4-dic: carrusel $32,92, Morpheus8 $18,18 (13 clics a $1,40, CTR 6,25%) y QuantumRF $25,73 (10 clics a $2,57, CTR 4,67%), los dos últimos 0 clientes potenciales (🟡, muestra chica). El Ad 39 bajó de $45,95 a $34,52 y ahora tiene el clic a $2,66 con CTR 3,35% (sigue 🟡; su único resultado es una llamada, no un cliente potencial). El Ad 38 quedó en $3,94 (clic a $1,97, CTR 4,17%, sigue 🟡). El Ad 33 bajó a $3,52 sin un solo clic (sigue 🔴). El Ad 21 bajó de $1,76 a $0,78 sin un solo clic (sigue 🔴). Total de campañas: 49 (igual que ayer). Warm y Prospecting siguen en $0 con todos sus avisos SIN DATOS. Encendidas: 10 (igual que ayer). Sin reactivación: no existe ninguna campaña «Morpheus8 - 12 Nov Offer» y «Instagram Post: Morpheus8 (Get Offer)» sigue apagada en $0. En Ads Manager se ven 5 cambios sin publicar («Revisar y publicar (5)»); no se tocó nada. Hoy 14-dic la CBO lleva $0,00 gastados a las 8:18 a. m. (Ad 23: $0,00, sin impresiones); los avisos Black Friday llevan $0 hoy. No se tocó nada.</div>'
     '<div class="rule"><b>15-dic-2026:</b> la ventana se movió un día (salió el 14-nov): la CBO SUBIÓ de $993,77 a $995,30 (+$1,53); el Ad 23 SUBIÓ de $873,57 a $879,96 (+$6,39, 403 clics, 13 resultados, 5 clientes potenciales: sigue 🟢). Los resultados se mantienen en 15 y los clientes potenciales en 7 (5 del Ad 23 y 2 del carrusel Black Friday, verificados hoy con la columna «Clientes potenciales»). Sin cambios de veredicto: el Ad 23 y el carrusel Black Friday siguen 🟢; el Ad 41 sigue 🔴. Los tres avisos Black Friday siguen pausados desde el 4-dic: carrusel $32,92, Morpheus8 $18,18 (13 clics a $1,40, CTR 6,25%) y QuantumRF $25,73 (10 clics a $2,57, CTR 4,67%), los dos últimos 0 clientes potenciales (🟡, muestra chica). El Ad 39 bajó de $34,52 a $32,15 y ahora tiene el clic a $2,92 con CTR 3,28% (sigue 🟡; su único resultado es una llamada, no un cliente potencial). El Ad 38 quedó en $3,94 (clic a $1,97, CTR 4,17%, sigue 🟡). El Ad 33 bajó de $3,52 a $1,11 sin un solo clic (sigue 🔴). El Ad 21 bajó de $0,78 a $0,70 sin un solo clic (sigue 🔴). El Ad 41 quedó en $0,61 sin un solo clic (sigue 🔴). Total de campañas: 49 (igual que ayer). Warm y Prospecting siguen en $0 con todos sus avisos SIN DATOS. Encendidas: 10 (igual que ayer). Sin reactivación: no existe ninguna campaña «Morpheus8 - 12 Nov Offer» y «Instagram Post: Morpheus8 (Get Offer)» sigue apagada en $0. En Ads Manager se ven 5 cambios sin publicar («Revisar y publicar (5)»); no se tocó nada. Hoy 15-dic la CBO lleva $4,06 gastados a las 8:19 a. m. (Ad 23: $4,06, 20 veces visto, 0 resultados); los avisos Black Friday llevan $0 hoy. No se tocó nada.</div>'
-    '<div class="rule"><b>16-dic-2026:</b> la ventana se movió un día (salió el 15-nov): la CBO BAJÓ de $995,30 a $989,15 (-$6,15); el Ad 23 SUBIÓ de $879,96 a $884,91 (+$4,95, 407 clics, 13 resultados, 5 clientes potenciales: sigue 🟢). Los resultados se mantienen en 15 y los clientes potenciales en 7 (5 del Ad 23 y 2 del carrusel Black Friday, verificados hoy con la columna «Clientes potenciales»). Sin cambios de veredicto: el Ad 23 y el carrusel Black Friday siguen 🟢; el Ad 41 sigue 🔴. Los tres avisos Black Friday siguen pausados desde el 4-dic: carrusel $32,92, Morpheus8 $18,18 (13 clics a $1,40, CTR 6,25%) y QuantumRF $25,73 (10 clics a $2,57, CTR 4,67%), los dos últimos 0 clientes potenciales (🟡, muestra chica). El Ad 39 bajó de $32,15 a $23,19 y ahora tiene el clic a $2,58 con CTR 3,64% (sigue 🟡; su único resultado es una llamada, no un cliente potencial). El Ad 38 bajó de $3,94 a $3,01 (clic a $1,51, CTR 5,00%, sigue 🟡). El Ad 33 bajó de $1,11 a $0,75 sin un solo clic (sigue 🔴). El Ad 21 bajó de $0,70 a $0,08 sin un solo clic (sigue 🔴). El Ad 41 bajó de $0,61 a $0,38 sin un solo clic (sigue 🔴). Total de campañas: 49 (igual que ayer). Warm y Prospecting siguen en $0 con todos sus avisos SIN DATOS. Encendidas: 10 (igual que ayer). Sin reactivación: no existe ninguna campaña «Morpheus8 - 12 Nov Offer» y «Instagram Post: Morpheus8 (Get Offer)» sigue apagada en $0. En Ads Manager se ven 5 cambios sin publicar («Revisar y publicar (5)»); no se tocó nada. Hoy 16-dic la CBO lleva $12,80 gastados a las 8:21 a. m. (Ad 23: $12,80, 68 veces visto, 3 clics, 0 resultados); los avisos Black Friday llevan $0 hoy. No se tocó nada.</div>')
+    '<div class="rule"><b>16-dic-2026:</b> la ventana se movió un día (salió el 15-nov): la CBO BAJÓ de $995,30 a $989,15 (-$6,15); el Ad 23 SUBIÓ de $879,96 a $884,91 (+$4,95, 407 clics, 13 resultados, 5 clientes potenciales: sigue 🟢). Los resultados se mantienen en 15 y los clientes potenciales en 7 (5 del Ad 23 y 2 del carrusel Black Friday, verificados hoy con la columna «Clientes potenciales»). Sin cambios de veredicto: el Ad 23 y el carrusel Black Friday siguen 🟢; el Ad 41 sigue 🔴. Los tres avisos Black Friday siguen pausados desde el 4-dic: carrusel $32,92, Morpheus8 $18,18 (13 clics a $1,40, CTR 6,25%) y QuantumRF $25,73 (10 clics a $2,57, CTR 4,67%), los dos últimos 0 clientes potenciales (🟡, muestra chica). El Ad 39 bajó de $32,15 a $23,19 y ahora tiene el clic a $2,58 con CTR 3,64% (sigue 🟡; su único resultado es una llamada, no un cliente potencial). El Ad 38 bajó de $3,94 a $3,01 (clic a $1,51, CTR 5,00%, sigue 🟡). El Ad 33 bajó de $1,11 a $0,75 sin un solo clic (sigue 🔴). El Ad 21 bajó de $0,70 a $0,08 sin un solo clic (sigue 🔴). El Ad 41 bajó de $0,61 a $0,38 sin un solo clic (sigue 🔴). Total de campañas: 49 (igual que ayer). Warm y Prospecting siguen en $0 con todos sus avisos SIN DATOS. Encendidas: 10 (igual que ayer). Sin reactivación: no existe ninguna campaña «Morpheus8 - 12 Nov Offer» y «Instagram Post: Morpheus8 (Get Offer)» sigue apagada en $0. En Ads Manager se ven 5 cambios sin publicar («Revisar y publicar (5)»); no se tocó nada. Hoy 16-dic la CBO lleva $12,80 gastados a las 8:21 a. m. (Ad 23: $12,80, 68 veces visto, 3 clics, 0 resultados); los avisos Black Friday llevan $0 hoy. No se tocó nada.</div>'
+    '<div class="rule"><b>17-dic-2026:</b> la ventana se movió un día (salió el 16-nov): la CBO BAJÓ de $989,15 a $983,28 (-$5,87); el Ad 23 SUBIÓ de $884,91 a $892,38 (+$7,47, 404 clics, 13 resultados, 5 clientes potenciales: sigue 🟢). Los resultados bajaron de 15 a 14 (el que salió era del Ad 39, una llamada, no un cliente potencial); los clientes potenciales se mantienen en 7 (5 del Ad 23 y 2 del carrusel Black Friday, verificados hoy con la columna «Clientes potenciales»). CAMBIOS DE VEREDICTO: el Ad 39 pasó de 🟡 a 🔴 (ahora tiene el clic más caro, $4,32, CTR 2,44%, $12,96, 0 resultados, sigue pausado desde el 18-nov) y el Ad 21 pasó de 🔴 a SIN DATOS (su gasto residual salió de la ventana; $0 y sin mostrarse). Los tres avisos Black Friday siguen pausados desde el 4-dic: carrusel $32,92 (17 clics a $1,94, CTR 4,61%, 2 clientes potenciales, sigue 🟢), Morpheus8 $18,18 (17 clics a $1,07, CTR 8,17%) y QuantumRF $25,73 (8 clics a $3,22, CTR 3,74%), los dos últimos 0 clientes potenciales (🟡, muestra chica; Meta reexpresó los clics de los tres). El Ad 38 bajó de $3,01 a $0,34 (1 clic a $0,34, CTR 10,00%, sigue 🟡). El Ad 33 bajó de $0,75 a $0,49 sin un solo clic (sigue 🔴). El Ad 41 bajó de $0,38 a $0,28 sin un solo clic (sigue 🔴). Total de campañas: 49 (igual que ayer). Warm y Prospecting siguen en $0 con todos sus avisos SIN DATOS. Encendidas: 10 (igual que ayer). Sin reactivación: no existe ninguna campaña «Morpheus8 - 12 Nov Offer» y «Instagram Post: Morpheus8 (Get Offer)» sigue apagada en $0. En Ads Manager se ven 5 cambios sin publicar («Revisar y publicar (5)»); no se tocó nada. Hoy 17-dic la CBO lleva $9,65 gastados a las 8:19 a. m. (Ad 23: $9,65, 77 veces visto, 2 clics, 0 resultados); los avisos Black Friday llevan $0 hoy. No se tocó nada.</div>')
     # --- CBO (la que corre)
     out.append('<h3 class="sub">Campaña que está corriendo: «Vallure - Prospecting + Retargeting - Website | CBO»</h3>')
     out.append(
-        '<div class="sumbox">Encendida · <b>$33 por día</b> · Gastó <b>$989,15</b> · Se mostró <b>9.410 veces</b> · La vieron <b>1.746 personas</b> distintas · '
-        'Cada persona la vio <b>~5,39 veces</b> · <b>461 clics</b> · Cada 1.000 veces que se mostró costó <b>$105,12</b> · <b>15 resultados (7 clientes potenciales)</b> · Cada cliente potencial costó <b>$141,31</b>.'
+        '<div class="sumbox">Encendida · <b>$33 por día</b> · Gastó <b>$983,28</b> · Se mostró <b>9.282 veces</b> · La vieron <b>1.693 personas</b> distintas · '
+        'Cada persona la vio <b>~5,48 veces</b> · <b>450 clics</b> · Cada 1.000 veces que se mostró costó <b>$105,93</b> · <b>14 resultados (7 clientes potenciales)</b> · Cada cliente potencial costó <b>$140,47</b>.'
         '<p style="margin-top:10px">Por público: <b>Cold Men 25+:</b> $0 · 0 veces · 0 clientes potenciales · '
-        '<b>Warm+Retargeting:</b> $965,88 · 9.160 veces · 14 resultados (7 clientes potenciales) · '
-        '<b>Cold Website:</b> $23,27 · 250 veces · 1 resultado.</p>'
-        '<p style="margin-top:6px">De sus 13 avisos: <b>2 van bien, 4 regular, 3 van mal, 4 sin datos</b>.</p></div>')
+        '<b>Warm+Retargeting:</b> $970,32 · 9.159 veces · 14 resultados (7 clientes potenciales) · '
+        '<b>Cold Website:</b> $12,96 · 123 veces · 0 resultados.</p>'
+        '<p style="margin-top:6px">De sus 13 avisos: <b>2 van bien, 3 regular, 3 van mal, 5 sin datos</b>.</p></div>')
     out.append('<div class="grid">%s</div>' % "\n".join(_ad_card(a) for a in cbo["avisos"]))
     out.append('<h3 class="sub">Avisos pausados de la CBO que gastaron algo en el periodo</h3>')
     out.append('<p class="intro">Ya están pausados; gastaron esto antes de apagarse. No hace falta hacer nada con ellos.</p>')
@@ -1161,14 +1162,14 @@ def anuncios_rows():
     out.append(
         '<div class="pend"><ol style="margin:0;padding-left:22px;line-height:1.8;font-size:15px">'
         '<li><b>El Ad 23 sigue siendo el que más convierte (5 clientes potenciales, 13 resultados) y ahora el carrusel Black Friday también trae clientes potenciales (2): cuidarlos, hacer variantes, darles más presupuesto.</b> El Ad 20 de la Warm traía 1 ($0,51), pero era del 18-oct y ese día quedó fuera de la ventana de 30 días. El Ad 30 de Prospecting traía 1, pero era del 15-oct y ese día quedó fuera de la ventana de 30 días: en este periodo no muestra ninguno. Antes de apagar nada, hay que tener 2–3 variantes del Ad 23 listas.</li>'
-        '<li><b>Los avisos con clics pero sin clientes potenciales (Ad 39, Ad 38) apuntan a la página de destino, no a la imagen.</b> La gente hace clic y después no deja sus datos: hay que revisar la página de ofertas y qué pasa después del clic (¿el formulario es largo? ¿pide demasiados datos? ¿carga lento en el celular?).</li>'
-        '<li><b>Nadie sabe si los 7 clientes potenciales se hicieron clientes de verdad.</b> Preguntar en cada consulta cómo llegaron («¿nos viste en Instagram/Facebook?») y anotarlo: sin eso no se sabe si los $989,15 volvieron.</li>'
+        '<li><b>Los avisos con clics pero sin clientes potenciales (Ad 38 y los dos Black Friday sin clientes potenciales) apuntan a la página de destino, no a la imagen.</b> La gente hace clic y después no deja sus datos: hay que revisar la página de ofertas y qué pasa después del clic (¿el formulario es largo? ¿pide demasiados datos? ¿carga lento en el celular?).</li>'
+        '<li><b>Nadie sabe si los 7 clientes potenciales se hicieron clientes de verdad.</b> Preguntar en cada consulta cómo llegaron («¿nos viste en Instagram/Facebook?») y anotarlo: sin eso no se sabe si los $983,28 volvieron.</li>'
         '<li><b>El público de hombres no convierte ($0 en esta ventana; su gasto era del 12-nov y salió del rango).</b> Pausar el conjunto Cold Men 25+ o cambiar la oferta para hombres.</li>'
         '<li><b>Solo la CBO está entregando anuncios.</b> Las demás campañas no gastan nada en el periodo (algunas conservan el interruptor encendido pero con fecha final pasada, así que no entregan): no hace falta hacer nada más con ellas.</li>'
         '<li><b>El video no se mostró ni una vez en la CBO en esta ventana ($0, sin un solo clic); en la Warm tampoco se mostró ni una vez en esta ventana</b> (en la anterior tenía CTR 16,67% con solo 12 vistas). Probar el video de la Warm en la CBO antes de concluir que el video no funciona.</li>'
-        '<li><b>El Ad 39 ya no tiene el clic más barato.</b> Bajó a $2,58 (era $2,92 ayer) y el CTR subió a 3,64% (era 3,28%): sigue sin traer clientes potenciales (su único resultado es una llamada). Antes de darle más presupuesto, revisar la página de destino: si se arregla, puede ser el segundo que convierta.</li>'
-        '<li><b>Black Friday: el carrusel ya trajo su primer cliente potencial</b> ($32,92, 20 clics, 2 clientes potenciales) y es el segundo aviso que convierte. <b>Daniel pausó los tres avisos Black Friday el 4-dic a las 6:29–6:30 a. m.</b> (Gold Friday terminó el 30-nov): ya no gastan. Precios: Morpheus8 $1.500 confirmado el 16-nov; láser $999 y QuantumRF $2.500/$3.000 a confirmar por Rosanna.</li>'
-        '<li><b>Frecuencia 5,39: la gente ve los avisos ~5 veces en 30 días.</b> Vigilar fatiga y refrescar la creatividad cuando la misma gente vea los mismos avisos muchas veces.</li>'
+        '<li><b>El Ad 39 pasó a 🔴 VA MAL: ahora tiene el clic más caro ($4,32)</b> y perdió su único resultado (era una llamada). No volver a encenderlo sin revisar antes la página de destino: la gente hacía clic y no dejaba sus datos.</li>'
+        '<li><b>Black Friday: el carrusel ya trajo su primer cliente potencial</b> ($32,92, 17 clics, 2 clientes potenciales) y es el segundo aviso que convierte. <b>Daniel pausó los tres avisos Black Friday el 4-dic a las 6:29–6:30 a. m.</b> (Gold Friday terminó el 30-nov): ya no gastan. Precios: Morpheus8 $1.500 confirmado el 16-nov; láser $999 y QuantumRF $2.500/$3.000 a confirmar por Rosanna.</li>'
+        '<li><b>Frecuencia 5,48: la gente ve los avisos ~5 veces en 30 días.</b> Vigilar fatiga y refrescar la creatividad cuando la misma gente vea los mismos avisos muchas veces.</li>'
         '</ol></div>')
     # --- Glosario + fuente
     out.append('<h3 class="sub">Qué significa cada palabra</h3>')
@@ -1179,7 +1180,7 @@ def anuncios_rows():
         '<b>CTR</b> = de cada 100 veces que se mostró, cuántas veces hicieron clic. · '
         '<b>CPC</b> = lo que costó cada clic. · '
         '<b>Cliente potencial</b> = alguien que dejó sus datos (en Ads Manager se llama «lead»).</div>')
-    out.append('<p class="intro" style="margin-top:18px">Datos leídos en Ads Manager el 16-dic-2026. Próxima actualización: diaria.</p>')
+    out.append('<p class="intro" style="margin-top:18px">Datos leídos en Ads Manager el 17-dic-2026. Próxima actualización: diaria.</p>')
     return "\n".join(out)
 
 
